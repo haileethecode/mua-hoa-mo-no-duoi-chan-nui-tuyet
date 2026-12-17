@@ -14,8 +14,13 @@ import { execFileSync } from 'node:child_process';
 import { site, nav } from '../content/site.mjs';
 import { home } from '../content/home.mjs';
 import { tours, moreTrips } from '../content/tours.mjs';
-import { stories } from '../content/stories.mjs';
-import { visas } from '../content/visa.mjs';
+import { stories as draftStories } from '../content/stories.mjs';
+import { sampleStories } from '../content/stories-mau.mjs';
+// 2 bài mẫu từ web cũ đứng đầu; các bài viết tạm (bố cục) để sau.
+const stories = [...sampleStories, ...draftStories];
+import { visas as visaList } from '../content/visa.mjs';
+import { visaY } from '../content/visa-y.mjs';
+const visas = [...visaList, visaY];
 import { team } from '../content/team.mjs';
 import { episodes, nextEpisodes } from '../content/boc-tach.mjs';
 import { rows, info, cardImg, demoPage, snapshotDate, SHEET_ID, SHEET_TAB, intro as tourIntro, rare as rareTours } from '../content/lich.mjs';
@@ -215,10 +220,11 @@ function tripCard(t) {
   </article>`;
 }
 
-function storyCard(s, big = false) {
+function storyCard(s, big = false, lead = big) {
+  const t = s.sample ? '' : tam();
   return `<a class="story${big ? ' story--big' : ''}" href="/cau-chuyen/${s.slug}/">
     <div class="story__media">${img(big ? s.img : s.thumb, { alt: '', sizes: big ? '(min-width: 900px) 60vw, 100vw' : '(min-width: 900px) 30vw, 100vw' })}</div>
-    <div class="story__txt"><span class="kicker">${esc(s.kind)}</span><h3 class="story__t"${tam()}>${esc(s.title)}</h3>${big ? `<p class="story__lead"${tam()}>${esc(s.lead)}</p>` : ''}<span class="story__meta">${viDate(s.date)} · ${s.read} phút đọc</span></div>
+    <div class="story__txt"><span class="kicker">${esc(s.kind)}</span><h3 class="story__t"${t}>${esc(s.title)}</h3>${lead ? `<p class="story__lead"${tam()}>${esc(s.lead)}</p>` : ''}<span class="story__meta">${viDate(s.date)} · ${s.read} phút đọc</span></div>
   </a>`;
 }
 
@@ -262,21 +268,21 @@ function megaNav() {
   const link = (href, label, extra = '') => `<a href="${href}"${extra}>${esc(label)}</a>`;
   const demoOnly = PROD ? '' : `<p class="mega__note">Demo: chỉ tour có dấu • đã có trang mẫu, các tour khác tạm dẫn tới Lịch khởi hành.</p>`;
   const items = [
-    { id: 'hanh-trinh', label: 'Hành trình', href: '/#sap-khoi-hanh', panel: `
+    { id: 'hanh-trinh', label: 'Hành trình', href: '/tour/', all: 'Xem tất cả hành trình', panel: `
       <div class="mega__cols mega__cols--4">${megaTours().map(g => `<div class="mega__col"><p class="mega__h">${g.label}</p>${g.items.map(t => link(t.href, t.name + (t.local && !PROD ? ' •' : ''))).join('')}</div>`).join('')}</div>
       <a class="mega__card" href="/tour/pakistan-cung-duong-mua-xuan/">${img('canh-pakistan-hunza-thu', { alt: '', sizes: '320px' })}<span><small>Nổi bật mùa xuân</small>Pakistan, mùa hoa mơ nở dưới chân núi tuyết</span></a>
       ${demoOnly}` },
-    { id: 'lich', label: 'Lịch khởi hành', href: '/#sap-khoi-hanh', panel: `
+    { id: 'lich', label: 'Lịch khởi hành', href: '/#sap-khoi-hanh', all: 'Xem toàn bộ lịch', panel: `
       <div class="mega__list">${ups.map(u => `<a class="mega__dep" href="${u.href === '#lien-he' ? '/#sap-khoi-hanh' : u.href}"><b>${u.dates[0]}</b><span>${esc(u.name)}</span><em>${u.price ? 'từ ' + u.price : (u.status === 'Đã đủ đoàn' ? 'Đã đủ đoàn' : 'Liên hệ')}</em></a>`).join('')}</div>
       <div class="mega__side"><p class="mega__h">Xem theo</p>${link('/#sap-khoi-hanh', 'Tất cả lịch sắp khởi hành')}${link('/#sap-khoi-hanh', 'Tour dịp Tết 2027')}${link('/#sap-khoi-hanh', 'Tour mùa hoa xuân 2027')}<p class="mega__fine">Lịch đọc từ sheet, cập nhật ${viDate(snapshotDate)}.</p></div>` },
-    { id: 'cau-chuyen', label: 'Câu chuyện', href: '/cau-chuyen/', panel: `
+    { id: 'cau-chuyen', label: 'Câu chuyện', href: '/cau-chuyen/', all: 'Xem tất cả câu chuyện', panel: `
       <div class="mega__stories">${stories.slice(0, 4).map(s => `<a class="mega__story" href="/cau-chuyen/${s.slug}/">${img(s.thumb || s.img, { alt: '', sizes: '240px' })}<span>${esc(s.title)}</span></a>`).join('')}</div>
       <div class="mega__side"><p class="mega__h">Chuyên mục</p>${link('/cau-chuyen/', 'Nhật ký hành trình')}${link('/cau-chuyen/', 'Cẩm nang trước khi đi')}${link('/#danh-gia', 'Khách nói gì')}${link('/cau-chuyen/', 'Xem tất cả câu chuyện →')}</div>` },
-    { id: 'visa', label: 'Visa', href: '/visa/trung-quoc/', panel: `
-      <div class="mega__cols mega__cols--4">${VISA_GROUPS.map(([g, cs]) => `<div class="mega__col"><p class="mega__h">${g}</p>${cs.map(c => c === 'Trung Quốc' ? link('/visa/trung-quoc/', c + (PROD ? '' : ' •')) : link('/#lien-he', c)).join('')}</div>`).join('')}</div>
+    { id: 'visa', label: 'Visa', href: '/visa/', all: 'Xem tất cả visa', panel: `
+      <div class="mega__cols mega__cols--4">${VISA_GROUPS.map(([g, cs]) => `<div class="mega__col"><p class="mega__h">${g}</p>${cs.map(c => c === 'Trung Quốc' ? link('/visa/trung-quoc/', c + (PROD ? '' : ' •')) : c === 'Ý' ? link('/visa/y/', c + (PROD ? '' : ' •')) : link('/#lien-he', c)).join('')}</div>`).join('')}</div>
       <div class="mega__side"><p class="mega__h">Cần visa gấp?</p><p class="mega__fine">Chụp hộ chiếu gửi qua Zalo, nhân viên soát hồ sơ giúp.</p>${link(site.zalo, 'Nhắn Zalo cho phòng visa →', ' target="_blank" rel="noopener"')}</div>
-      ${PROD ? '' : '<p class="mega__note">Demo: chỉ Visa Trung Quốc có trang mẫu; danh sách nước lấy theo web cũ của chị.</p>'}` },
-    { id: 've', label: 'Về Hay Tour', href: '/doi-ngu/', panel: `
+      ${PROD ? '' : '<p class="mega__note">Demo: Visa Trung Quốc và Ý có trang mẫu; danh sách nước lấy theo web cũ của chị.</p>'}` },
+    { id: 've', label: 'Về Hay Tour', href: '/doi-ngu/', all: 'Đội ngũ HAY TOUR', panel: `
       <div class="mega__cols mega__cols--3">
         <div class="mega__col"><p class="mega__h">Chúng tôi</p>${link('/#thu-ngo', 'Thư ngỏ của CEO')}${link('/#ho-tro', 'Hay Tour lo cho quý khách những gì')}${link('/#dong-hanh', 'Những người đồng hành')}${link('/doi-ngu/', 'Đội ngũ Hay Tour')}${link('/#ban-do', 'Hay Tour đã đưa khách tới đâu')}</div>
         <div class="mega__col"><p class="mega__h">Khách nói</p>${link('/#danh-gia', 'Đánh giá trên Google Maps')}${link('/#doan-da-di', 'Những đoàn đã đi')}${link(site.facebook, 'Facebook Hay Tour', ' target="_blank" rel="noopener"')}</div>
@@ -290,7 +296,7 @@ function megaNav() {
       </div>`).join('')}
       <a class="mega__top mega__plain" href="#lien-he">Liên hệ</a>
     </nav>`;
-  const mobile = items.map((it, i) => `<details class="mmenu" style="--i:${i}"><summary>${it.label}</summary><div class="mmenu__in">${it.panel}</div></details>`).join('') + `<a href="#lien-he" style="--i:${items.length}">Liên hệ</a>`;
+  const mobile = items.map((it, i) => `<details class="mmenu" style="--i:${i}"><summary>${it.label}</summary><div class="mmenu__in"><a class="mmenu__all" href="${it.href}">${it.all} →</a>${it.panel}</div></details>`).join('') + `<a href="#lien-he" style="--i:${items.length}">Liên hệ</a>`;
   return { desktop, mobile };
 }
 
@@ -318,9 +324,12 @@ function landPath(W, H) {
   return land.rings.filter(r => r.some(([, la]) => la > -68)).map(r => 'M' + r.map(([lo, la]) => `${x(lo)},${y(Math.max(la, -68))}`).join('L') + 'Z').join('');
 }
 
+/** Cụm *...* trong câu chữ thành chữ nhấn. */
+const accent = s => esc(s).replace(/\*([^*]+)\*/g, '<span class="lt__accent">$1</span>');
+
 function pageHome() {
   const h = home.hero, L = home.letter, M = home.map;
-  const frames = h.frames.map(f => { const t = tours.find(t => t.slug === f.tour); return { ...f, t, href: t ? `/tour/${t.slug}/` : '/#sap-khoi-hanh', label: f.name || (t ? t.name : f.tour) }; });
+  const frames = h.frames.map(f => { const t = tours.find(t => t.slug === f.tour); return { ...f, t, href: f.href || (t ? `/tour/${t.slug}/` : '/#sap-khoi-hanh'), cta: f.cta || 'Xem hành trình', label: f.name || (t ? t.name : f.tour) }; });
   const tabs = [...new Map(frames.map(f => [f.tour, f])).values()];
   const deps = upcoming(99).map(d => ({ ...d, sure: d.status === 'Đã đủ đoàn' || d.status === 'Đang nhận khách', hot: /hokkaido-tet|nam-cuc/.test(d.code || '') || /Pakistan|Giang Tây|Tây An/.test(d.name) }));
   const dests = [...new Set(deps.map(d => d.local ? d.local.name : d.info[0]).filter(Boolean))];
@@ -330,7 +339,7 @@ function pageHome() {
 <div class="opening" data-opening>
 <section class="hero hero--home hero--show" data-hero data-show style="--per:${h.perImage}ms" aria-roledescription="trình chiếu" aria-label="Hành trình nổi bật">
   <div class="hero__media show__media" data-hero-media>
-    ${frames.map((f, i) => `<figure class="show__img show__img--${f.zoom}${i === 0 ? ' is-on' : ''}" data-f="${i}" data-tour="${f.tour}" data-href="${f.href}"${f.unsure && !PROD ? ` data-unsure="${esc(f.unsure)}"` : ''}>${img(f.img, { alt: f.alt, eager: i === 0, pos: f.pos })}</figure>`).join('\n    ')}
+    ${frames.map((f, i) => `<figure class="show__img show__img--${f.zoom}${i === 0 ? ' is-on' : ''}" data-f="${i}" data-tour="${f.tour}" data-href="${f.href}" data-cta="${esc(f.cta)}"${f.unsure && !PROD ? ` data-unsure="${esc(f.unsure)}"` : ''}>${img(f.img, { alt: f.alt, eager: i === 0, pos: f.pos })}</figure>`).join('\n    ')}
     <span class="hero__veil" aria-hidden="true"></span>
   </div>
   <div class="show__copies">
@@ -341,7 +350,7 @@ function pageHome() {
     </div>`).join('\n    ')}
     </div>
     <div class="hero__cta">
-      <a class="btn btn--light" href="${frames[0].href}" data-show-link>Xem hành trình ${icon.arrow}</a>
+      <a class="btn btn--light" href="${frames[0].href}" data-show-link><span data-show-cta>${esc(frames[0].cta)}</span> ${icon.arrow}</a>
       <a class="btn btn--glass" data-hero-zalo href="${site.zalo}" target="_blank" rel="noopener" data-track="zalo">${icon.zalo}Nhắn Zalo</a>
     </div>
   </div>
@@ -361,10 +370,11 @@ function pageHome() {
   <div class="lt-c">
     <div class="lt-c__col">
       <p class="eyebrow lt-c__eye" id="letter-h">${L.eyebrow}</p>
-      <p class="lt__hello" data-words${tam()}>${esc(L.hello)}</p>
-      ${L.paras.map((p, i) => `<p data-words${i === 0 && L.firstFixed ? '' : tam()}>${esc(p)}</p>`).join('')}
+      <p class="lt__hello" data-words${L.approved ? '' : tam()}>${esc(L.hello)}</p>
+      ${L.paras.map(p => `<p data-words${L.approved ? '' : tam()}>${accent(p)}</p>`).join('')}
+      ${L.tagline ? `<p class="lt__tagline" data-words>${accent(L.tagline)}</p>` : ''}
       <p class="lt__sign"><span class="letter__role">${esc(L.role)}</span><span class="sig">${esc(L.sign)}</span></p>
-      <p class="slot-note slot-note--inline" data-slot>Chưa có thư thật của anh Trường: câu đầu do chị chốt, phần còn lại viết tạm. <a href="/thu-ngo-mau/">Xem lại 4 mẫu →</a></p>
+      <p class="slot-note slot-note--inline" data-slot>Thư ngỏ bản đã duyệt (phiếu #3). Chờ ảnh chân dung anh Trường. <a href="/thu-ngo-mau/">Xem lại 4 mẫu →</a></p>
     </div>
   </div>
 </section>
@@ -406,11 +416,11 @@ function pageHome() {
     <figure class="world__map">
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bản đồ thế giới, chấm những nơi Hay Tour đã đưa khách tới">
         <path class="world__land" d="${landPath(W, H)}"/>
-        ${M.continents.map((c, ci) => c.places.map(([n, la, lo]) => { const [x, y] = px(la, lo); return `<circle class="world__dot" data-c="${ci}" cx="${x}" cy="${y}" r="4"><title>${esc(n)}</title></circle>`; }).join('')).join('')}
+        ${M.continents.map((c, ci) => c.places.map(([n, la, lo]) => { const [x, y] = px(la, lo); return `<a class="world__pin" href="#sap-khoi-hanh" aria-label="Xem tour: ${esc(n)}" data-map-place="${esc(n)}"><circle class="world__dot" data-c="${ci}" cx="${x}" cy="${y}" r="4"><title>${esc(n)}</title></circle></a>`; }).join('')).join('')}
       </svg>
     </figure>
     <div class="world__list">
-      ${M.continents.map((c, ci) => `<div class="world__col" data-c="${ci}"><h3>${esc(c.name)} <small>${c.places.length}</small></h3><p>${c.places.map(p => esc(p[0])).join(', ')}</p></div>`).join('')}
+      ${M.continents.map((c, ci) => `<div class="world__col" data-c="${ci}"><h3><a href="#sap-khoi-hanh" class="world__area" data-map-area="${ci}" data-map-label="${esc(c.name)}">${esc(c.name)} <small>${c.places.length}</small></a></h3><p>${c.places.map(p => `<a class="world__place" href="#sap-khoi-hanh" data-map-place="${esc(p[0])}">${esc(p[0])}</a>`).join(', ')}</p></div>`).join('')}
     </div>
     <p class="slot-note slot-note--inline" data-slot>Danh sách theo tab "Danh sách tour" của sheet. Cần danh sách 120+ nước nếu muốn hiện đủ.</p>
   </div>
@@ -562,23 +572,26 @@ ${t.difficult && t.worries ? `<section class="worries" data-worries aria-labelle
 function pageVisa(v) {
   const body = `
 <section class="hero hero--short" data-hero aria-label="Visa ${esc(v.country)}">
-  <div class="hero__media" data-hero-media>${img(v.img, { alt: 'Đoàn khách Hay Tour ở Trung Quốc', eager: true, pos: '50% 40%' })}<span class="hero__veil" aria-hidden="true"></span></div>
-  <div class="hero__copy hero__copy--left"><p class="eyebrow">Visa</p>${heroLines(v.titleLines)}<p class="hero__sub"${tam()}>${esc(v.sub)}</p>
+  <div class="hero__media" data-hero-media>${img(v.img, { alt: v.imgAlt || 'Đoàn khách Hay Tour ở Trung Quốc', eager: true, pos: '50% 40%' })}<span class="hero__veil" aria-hidden="true"></span></div>
+  <div class="hero__copy hero__copy--left"><p class="eyebrow">Visa</p>${heroLines(v.titleLines)}<p class="hero__sub"${v.sample ? '' : tam()}>${esc(v.sub)}</p>
   <div class="hero__cta"><a class="btn btn--solid" href="#lien-he" data-prefill="Visa">Nhờ Hay Tour làm visa ${icon.arrow}</a></div></div>
 </section>
 <section class="vfacts" aria-label="Thông tin nhanh"><dl class="wrap vfacts__grid">${v.facts.map(f => `<div><dt>${esc(f.k)}</dt><dd${/Cần xác nhận/i.test(f.v) ? tam() : ''}>${esc(f.v)}</dd></div>`).join('')}</dl></section>
-<section class="kinds" aria-labelledby="kinds-h"><div class="wrap"><h2 class="h-section" id="kinds-h">Chọn đúng loại visa</h2>
-  <div class="kinds__grid">${v.kinds.map(k => `<article class="kind"><span class="kicker">${esc(k.tag)}</span><h3 class="kind__t">${esc(k.title)}</h3><p>${esc(k.line)}</p></article>`).join('')}</div></div></section>
+${v.kinds ? `<section class="kinds" aria-labelledby="kinds-h"><div class="wrap"><h2 class="h-section" id="kinds-h">Chọn đúng loại visa</h2>
+  <div class="kinds__grid">${v.kinds.map(k => `<article class="kind"><span class="kicker">${esc(k.tag)}</span><h3 class="kind__t">${esc(k.title)}</h3><p>${esc(k.line)}</p></article>`).join('')}</div></div></section>` : ''}
+${v.notes ? `<section class="vnotes wrap" aria-label="${esc(v.notes.t)}"><h2 class="vnotes__h">${esc(v.notes.t)}</h2><ul>${v.notes.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
 <section class="docs" aria-labelledby="docs-h"><div class="wrap docs__grid">
-  <div><h2 class="h-section" id="docs-h">Hồ sơ cần chuẩn bị</h2><p class="lede">Chụp gửi qua Zalo trước, nhân viên soát giúp.</p><p class="slot-note slot-note--inline" data-slot>Toàn bộ yêu cầu hồ sơ cần phòng visa kiểm tra lại</p></div>
-  <ol class="docs__list">${v.docs.map(d => `<li><h3>${esc(d.t)}</h3><p${/Cần xác nhận/i.test(d.d) ? tam() : ''}>${esc(d.d)}</p></li>`).join('')}</ol>
+  <div><h2 class="h-section" id="docs-h">Hồ sơ cần chuẩn bị</h2><p class="lede">Chụp gửi qua Zalo trước, nhân viên soát giúp.</p><p class="slot-note slot-note--inline" data-slot>${v.source ? `Nguyên văn từ web cũ (${esc(v.source.replace('https://', ''))}). Phòng visa cần kiểm tra lại trước khi đăng.` : 'Toàn bộ yêu cầu hồ sơ cần phòng visa kiểm tra lại'}</p></div>
+  ${v.docGroups ? `<div class="vgroups">${v.docGroups.map(g => `<section class="vgroup"><h3>${esc(g.t)}</h3>${g.lead ? `<p>${esc(g.lead)}</p>` : ''}${g.items ? `<ul>${g.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(g.subs || []).map(sb => `<h4>${esc(sb.t)}</h4><ul>${sb.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</section>`).join('')}</div>`
+    : `<ol class="docs__list">${v.docs.map(d => `<li><h3>${esc(d.t)}</h3><p${/Cần xác nhận/i.test(d.d) ? tam() : ''}>${esc(d.d)}</p></li>`).join('')}</ol>`}
 </div></section>
-<section class="steps" aria-labelledby="steps-h"><div class="wrap"><h2 class="h-section" id="steps-h">Bốn bước, Hay Tour đi cùng</h2>
-  <ol class="steps__grid">${v.steps.map(s => `<li class="step"><span class="step__n">${s.n}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></li>`).join('')}</ol></div></section>
-<section class="faq" aria-labelledby="faq-h"><div class="wrap faq__grid"><h2 class="h-section" id="faq-h">Khách thường hỏi</h2>
-  <div class="acc">${v.faq.map(f => `<details class="acc__i"><summary>${esc(f.q)}${icon.plus}</summary><p>${esc(f.a)}</p></details>`).join('')}</div></div></section>`;
+${v.steps ? `<section class="steps" aria-labelledby="steps-h"><div class="wrap"><h2 class="h-section" id="steps-h">Bốn bước, Hay Tour đi cùng</h2>
+  <ol class="steps__grid">${v.steps.map(s => `<li class="step"><span class="step__n">${s.n}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></li>`).join('')}</ol></div></section>` : ''}
+<section class="faq" aria-labelledby="faq-h"><div class="wrap faq__grid"><h2 class="h-section" id="faq-h">${esc(v.faqTitle || 'Khách thường hỏi')}</h2>
+  <div class="acc">${v.faq.map(f => `<details class="acc__i"><summary>${esc(f.q)}${icon.plus}</summary><p>${esc(f.a)}</p></details>`).join('')}</div></div></section>
+${v.closing ? `<p class="wrap vclosing">${esc(v.closing)}</p>` : ''}`;
   return layout({ title: `Visa ${v.country}`, description: `Làm visa ${v.country} cùng Hay Tour: hồ sơ cần chuẩn bị, các bước và câu hỏi thường gặp.`, path: `/visa/${v.slug}/`, body, headerTone: 'light', contactDest: 'Visa',
-    jsonld: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: v.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) } });
+    jsonld: v.faqTitle ? undefined : { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: v.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) } });
 }
 
 // ---------- CÂU CHUYỆN ----------
@@ -638,6 +651,44 @@ function pageBocTach(ep) {
   return layout({ title: ep.seoTitle, description: ep.seoDesc, path: `/boc-tach/${ep.slug}/`, body, headerTone: 'ink', contact: false, footer: false, bodyClass: 'page-cine page-bx', jsonld, modules: ['/assets/boc-tach-3d.js'] });
 }
 
+// ---------- TRANG TỔNG: HÀNH TRÌNH, VISA ----------
+// Bản demo chỉ có 2 tour mẫu (Pakistan, Tây An – Lạc Dương). Chưa nhân rộng.
+function pageTourIndex() {
+  const order = ['pakistan-cung-duong-mua-xuan', 'tay-an-lac-duong'];
+  const list = order.map(s => tours.find(t => t.slug === s)).filter(Boolean);
+  const card = t => `<a class="story" href="/tour/${t.slug}/">
+    <div class="story__media">${img(t.card || t.hero, { alt: '', sizes: '(min-width: 900px) 45vw, 100vw' })}</div>
+    <div class="story__txt"><span class="kicker">${esc(t.region)} · ${esc(t.days)}</span><h3 class="story__t">${esc(t.name)}</h3><p class="story__lead">${esc(t.route)}</p><span class="story__meta">${t.price ? 'Từ ' + esc(t.price) : 'Giá: liên hệ'}</span></div>
+  </a>`;
+  const body = `
+<section class="mast wrap" aria-labelledby="mast-h">
+  <p class="eyebrow">Hành trình</p>
+  <h1 class="h-mast" id="mast-h">Các hành trình của HAY TOUR</h1>
+  <p class="lede">Mỗi trang tour có lịch trình từng ngày, giá và tình trạng chỗ, phần bao gồm, không bao gồm và điều kiện.</p>
+</section>
+<section class="wrap feed" aria-label="Tour">
+  <div class="feed__grid feed__grid--2">${list.map(card).join('')}</div>
+  <p class="index__more"><a class="btn btn--solid" href="/#sap-khoi-hanh">Xem toàn bộ lịch khởi hành ${icon.arrow}</a></p>
+  ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Demo: mới có 2 trang tour mẫu. Các tour khác sẽ thêm khi chốt khuôn.</p>'}
+</section>`;
+  return layout({ title: 'Hành trình', description: 'Các hành trình tour nước ngoài của HAY TOUR: lịch trình, giá, lịch khởi hành.', path: '/tour/', body, headerTone: 'ink' });
+}
+function pageVisaIndex() {
+  const ready = { 'Trung Quốc': '/visa/trung-quoc/', 'Ý': '/visa/y/' };
+  const body = `
+<section class="mast wrap" aria-labelledby="mast-h">
+  <p class="eyebrow">Visa</p>
+  <h1 class="h-mast" id="mast-h">Visa cùng HAY TOUR</h1>
+  <p class="lede">Chọn nước quý khách cần visa. Chụp hộ chiếu gửi qua Zalo, nhân viên soát hồ sơ giúp trước khi nộp.</p>
+</section>
+<section class="wrap vindex" aria-label="Danh sách nước">
+  ${VISA_GROUPS.map(([g, cs]) => `<div class="vindex__g"><h2 class="vindex__h">${g}</h2><ul>${cs.map(c => `<li>${ready[c] ? `<a href="${ready[c]}">${esc(c)} ${icon.arrow}</a>` : `<a href="#lien-he" data-prefill="Visa">${esc(c)}<small>Hỏi phòng visa</small></a>`}</li>`).join('')}</ul></div>`).join('')}
+  ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Demo: 2 trang mẫu, Trung Quốc và Ý (Ý chép nguyên văn từ web cũ). Các nước khác sẽ thêm khi chốt khuôn.</p>'}
+  <p class="index__more"><a class="btn btn--solid" href="${site.zalo}" target="_blank" rel="noopener">Nhắn Zalo cho phòng visa ${icon.arrow}</a></p>
+</section>`;
+  return layout({ title: 'Visa', description: 'HAY TOUR hỗ trợ làm visa các nước châu Á, châu Âu, châu Mỹ, châu Úc.', path: '/visa/', body, headerTone: 'ink', contactDest: 'Visa' });
+}
+
 function pageStories() {
   const body = `
 <section class="mast wrap" aria-labelledby="mast-h">
@@ -646,24 +697,27 @@ function pageStories() {
   <p class="lede"${tam()}>Nhật ký đoàn, cẩm nang, và những điều chỉ người đi rồi mới kể.</p>
 </section>
 <section class="wrap feed" aria-label="Bài viết">
-  ${storyCard(stories[0], true)}
-  <div class="feed__grid">${stories.slice(1).map(s => storyCard(s)).join('')}</div>
+  <div class="feed__grid feed__grid--2">${stories.filter(s => s.sample).map(s => storyCard(s, false, true)).join('')}</div>
+  ${PROD ? '' : `<p class="slot-note slot-note--inline" data-slot>Demo: 2 bài mẫu lấy nguyên văn từ web cũ. Các bài viết tạm bên dưới chỉ để xem bố cục.</p><div class="feed__grid">${stories.filter(s => !s.sample).map(s => storyCard(s)).join('')}</div>`}
 </section>`;
   return layout({ title: 'Câu chuyện', path: '/cau-chuyen/', body, headerTone: 'ink' });
 }
 function pageStory(s) {
   const tour = tours.find(t => t.slug === s.tour);
-  const others = stories.filter(x => x.slug !== s.slug).slice(0, 3);
-  const block = b => b.p ? `<p${tam()}>${esc(b.p)}</p>` : b.h ? `<h2>${esc(b.h)}</h2>` : b.quote ? `<blockquote class="pull"${tam()}>${esc(b.quote)}</blockquote>` : b.img ? `<figure class="art__fig${b.wide ? ' art__fig--wide' : ''}">${img(b.img, { alt: b.alt, sizes: b.wide ? '100vw' : '(min-width: 900px) 720px, 100vw' })}</figure>` : '';
+  const others = stories.filter(x => x.slug !== s.slug && (!!x.sample === !!s.sample || PROD === false)).slice(0, 3);
+  const t = s.sample ? '' : tam();
+  const block = b => b.p ? `<p${t}>${esc(b.p)}</p>` : b.h ? `<h2>${esc(b.h)}</h2>` : b.quote ? `<blockquote class="pull"${t}>${esc(b.quote)}</blockquote>` : b.sign ? `<p class="art__sign">${esc(b.sign)}</p>`
+    : b.img ? `<figure class="art__fig${b.wide ? ' art__fig--wide' : ''}${b.tall ? ' art__fig--tall' : ''}">${img(b.img, { alt: b.alt, sizes: b.wide ? '100vw' : '(min-width: 900px) 720px, 100vw' })}${b.cap ? `<figcaption>${esc(b.cap)}</figcaption>` : ''}</figure>` : '';
   const body = `
 <article class="art">
   <header class="art__head wrap">
     <p class="eyebrow"><a href="/cau-chuyen/">Câu chuyện</a> · ${esc(s.kind)}</p>
-    <h1 class="h-art"${tam()}>${esc(s.title)}</h1>
+    <h1 class="h-art"${t}>${esc(s.title)}</h1>
     <p class="art__lead"${tam()}>${esc(s.lead)}</p>
+    ${s.source && !PROD ? `<p class="slot-note slot-note--inline" data-slot>Bài nguyên văn từ web cũ (${esc(s.source.replace('https://', ''))}). Câu dẫn ở trên em viết tạm. Ảnh gốc ${s.slug.startsWith('krist') ? '960px' : '1920px'}, giữ nguyên, không phóng to.</p>` : ''}
     <p class="art__meta">${viDate(s.date)} · ${s.read} phút đọc</p>
   </header>
-  <figure class="art__hero" data-hero-media>${img(s.img, { alt: '', eager: true, sizes: '100vw' })}</figure>
+  <figure class="art__hero" data-hero-media>${img(s.img, { alt: '', eager: true, sizes: '100vw', pos: s.heroPos || '' })}</figure>
   <div class="art__body">${s.body.map(block).join('\n')}</div>
   ${tour ? `<aside class="art__tour wrap"><a class="tourlink" href="/tour/${tour.slug}/"><div class="tourlink__media">${img(tour.card, { alt: '', sizes: '200px' })}</div><div><span class="kicker">Hành trình trong bài</span><strong>${esc(tour.name)}</strong><span>${esc(tour.days)} ${icon.arrow}</span></div></a></aside>` : ''}
 </article>
@@ -791,6 +845,8 @@ for (const [from, to] of [['gsap/dist/gsap.min.js', 'gsap.min.js'], ['gsap/dist/
 write('index.html', pageHome());
 for (const t of tours) write(`tour/${t.slug}/index.html`, pageTour(t));
 for (const v of visas) write(`visa/${v.slug}/index.html`, pageVisa(v));
+write('tour/index.html', pageTourIndex());
+write('visa/index.html', pageVisaIndex());
 write('cau-chuyen/index.html', pageStories());
 for (const s of stories) write(`cau-chuyen/${s.slug}/index.html`, pageStory(s));
 write('doi-ngu/index.html', pageTeam());
@@ -798,7 +854,7 @@ for (const ep of episodes) write(`boc-tach/${ep.slug}/index.html`, pageBocTach(e
 if (!PROD) write('thu-ngo-mau/index.html', pageLetterTest());
 write('404.html', page404());
 
-const urls = ['/', ...tours.map(t => `/tour/${t.slug}/`), ...visas.map(v => `/visa/${v.slug}/`), '/cau-chuyen/', ...stories.map(s => `/cau-chuyen/${s.slug}/`), '/doi-ngu/', ...episodes.map(e => `/boc-tach/${e.slug}/`)];
+const urls = ['/', '/tour/', ...tours.map(t => `/tour/${t.slug}/`), '/visa/', ...visas.map(v => `/visa/${v.slug}/`), '/cau-chuyen/', ...stories.map(s => `/cau-chuyen/${s.slug}/`), '/doi-ngu/', ...episodes.map(e => `/boc-tach/${e.slug}/`)];
 write('robots.txt', PROD ? `User-agent: *\nAllow: /\nSitemap: ${site.domain}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
 if (PROD) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${site.domain}${u}</loc></url>`).join('')}</urlset>\n`);
 // Cloudflare Pages

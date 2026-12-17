@@ -75,6 +75,9 @@
     const pauseBtn = $('[data-show-pause]', show), link = $('[data-show-link]', show);
     const per = parseFloat(getComputedStyle(show).getPropertyValue('--per')) || 5200;
     const tourOf = i => figs[i].dataset.tour;
+    // Ảnh cảnh đầu tải trước; trang tải xong thì tải nốt 5 cảnh kia (bấm thẳng vào Brienz/Nam Cực không bị trống)
+    const warm = () => figs.forEach(x => { const im = x.querySelector('img'); if (im && im.loading === 'lazy') im.loading = 'eager'; });
+    if (document.readyState === 'complete') setTimeout(warm, 300); else addEventListener('load', () => setTimeout(warm, 300), { once: true });
     const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/></svg>';
     const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>';
     let f = 0, t = 0, last = 0, paused = reduce, offscreen = false;
@@ -90,7 +93,10 @@
       copies.forEach((c, i) => { const on = i === f; c.classList.toggle('is-on', on); on ? c.removeAttribute('aria-hidden') : c.setAttribute('aria-hidden', 'true'); });
       const tr = tourOf(f);
       tabs.forEach(b => { const on = b.dataset.tab === tr; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (!on) b.querySelector('.show__bar').style.setProperty('--p', 0); });
-      if (link) link.href = figs[f].dataset.href;
+      if (link) { link.href = figs[f].dataset.href; const c = $('[data-show-cta]', link); if (c && figs[f].dataset.cta) c.textContent = figs[f].dataset.cta; }
+      // điện thoại: dải tên cuộn ngang, luôn kéo tên đang chạy vào giữa khung
+      const onTab = tabs.find(b => b.dataset.tab === tr), strip = onTab && onTab.parentElement;
+      if (strip && strip.scrollWidth > strip.clientWidth + 2) strip.scrollTo({ left: onTab.offsetLeft - (strip.clientWidth - onTab.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
       // tải trước ảnh kế tiếp
       const nx = figs[(f + 1) % figs.length].querySelector('img'); if (nx && nx.loading === 'lazy') nx.loading = 'eager';
     };
@@ -230,23 +236,52 @@
 
   /* ---- tìm hành trình (lọc thẻ ở trang chủ) ---- */
   const finder = $('[data-finder]'), grid = $('[data-trips]');
-  const applyFilter = (den, thang) => {
+  // so khớp không dấu; tên trên bản đồ ↔ vùng của thẻ tour
+  const norm = v => (v || '').toLocaleLowerCase('vi-VN').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  const same = (a, b) => norm(a) === norm(b);
+  const aliases = {
+    'Bán đảo Nam Cực': ['Châu Nam Cực'], 'Trung Á 5 nước': ['Trung Á'], 'Pakistan': ['Pakistan – Cung đường mùa xuân'],
+    'Bangladesh': ['Bangladesh & Ấn Độ'], 'Ấn Độ': ['Ấn Độ', 'Bangladesh & Ấn Độ'],
+    'Pháp': ['Nam Pháp & Catalonia'], 'Monaco': ['Nam Pháp & Catalonia'], 'Andorra': ['Nam Pháp & Catalonia'], 'Tây Ban Nha': ['Nam Pháp & Catalonia'],
+    'Madagascar': ['Madagascar & Mauritius'], 'Mauritius': ['Madagascar & Mauritius'],
+    'Chile': ['Chile · Peru · Bolivia'], 'Peru': ['Chile · Peru · Bolivia'], 'Bolivia': ['Chile · Peru · Bolivia'],
+    'Trung Quốc': ['Trung Quốc', 'Tây An – Lạc Dương'],
+  };
+  const matchesPlace = (card, place) => (aliases[place] || [place]).some(r => same(card.dataset.region, r));
+  const applyFilter = (den, thang, map = null) => {
     if (!grid) return;
+    curTab = 'all';
     $$('[data-deps-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.depsTab === 'all')));
     let shown = 0;
     $$('[data-trip]', grid).forEach(card => {
-      const okD = !den || card.dataset.region === den;
+      const okD = map ? map.places.some(p => matchesPlace(card, p)) : (!den || same(card.dataset.region, den));
       const okM = !thang || (card.dataset.months || '').split(',').includes(String(thang));
-      card.hidden = !(okD && okM); if (!card.hidden) shown++;
+      card.hidden = !(okD && okM); card.classList.remove('is-extra'); if (!card.hidden) shown++;
     });
+    const mb = $('[data-more-btn]'); if (mb) mb.hidden = true;
     $('[data-trips-empty]').hidden = shown > 0;
     const note = $('[data-filter-note]');
-    if (den || thang) {
+    if (map || den || thang) {
       note.hidden = false;
-      note.innerHTML = `Đang xem: <strong>${den || 'mọi nơi'}</strong>${thang ? `, tháng ${thang}` : ''}. <button type="button">Bỏ lọc</button>`;
-      note.querySelector('button').onclick = () => { finder && finder.reset(); applyFilter('', ''); history.replaceState(null, '', location.pathname + '#sap-khoi-hanh'); };
+      note.replaceChildren(document.createTextNode('Đang xem: '));
+      const strong = document.createElement('strong'); strong.textContent = map ? map.label : (den || 'mọi nơi'); note.append(strong);
+      if (thang) note.append(document.createTextNode(`, tháng ${thang}`));
+      note.append(document.createTextNode('. '));
+      const reset = document.createElement('button'); reset.type = 'button'; reset.textContent = 'Bỏ lọc'; note.append(reset);
+      reset.onclick = () => { finder && finder.reset(); moreOpen = false; note.hidden = true; showTab('all'); history.replaceState(null, '', location.pathname + '#sap-khoi-hanh'); };
     } else note.hidden = true;
   };
+  /* ---- bản đồ: bấm chấm, tên nước hoặc châu lục để lọc tour sắp khởi hành ---- */
+  $$('[data-map-place],[data-map-area]').forEach(a => a.addEventListener('click', e => {
+    if (!grid) return;
+    e.preventDefault();
+    const place = a.dataset.mapPlace;
+    const places = place ? [place] : $$(`.world__col[data-c="${a.dataset.mapArea}"] .world__place`).map(el => el.dataset.mapPlace);
+    if (finder) finder.reset();
+    applyFilter('', '', { label: place || a.dataset.mapLabel, places });
+    history.replaceState(null, '', location.pathname + '#sap-khoi-hanh');
+    scrollToEl($('#sap-khoi-hanh'));
+  }));
   if (finder) finder.addEventListener('submit', e => {
     e.preventDefault();
     const den = finder.den.value, thang = finder.thang.value;
@@ -404,9 +439,18 @@
 
     // thư ngỏ: từng chữ sáng dần theo cuộn
     $$('[data-words]').forEach(p => {
-      const text = p.textContent; p.setAttribute('aria-label', text); p.textContent = '';
-      const words = text.split(/(\s+)/).map(w => { if (!w.trim()) return document.createTextNode(w); const s = document.createElement('span'); s.className = 'w'; s.textContent = w; s.setAttribute('aria-hidden', 'true'); return s; });
-      words.forEach(w => p.append(w));
+      // tách từng chữ nhưng giữ nguyên cụm nhấn (span.lt__accent) bên trong
+      p.setAttribute('aria-label', p.textContent.replace(/\s+/g, ' ').trim());
+      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(node => {
+        const frag = document.createDocumentFragment();
+        node.data.split(/(\s+)/).forEach(w => {
+          if (!w.trim()) { frag.append(document.createTextNode(w)); return; }
+          const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w; sp.setAttribute('aria-hidden', 'true'); frag.append(sp);
+        });
+        node.replaceWith(frag);
+      });
       const spans = $$('.w', p);
       const set = pr => spans.forEach((s, i) => { const v = clamp(pr * spans.length * 1.15 - i); s.style.opacity = (0.12 + 0.88 * v).toFixed(2); s.style.filter = v >= 1 ? '' : `blur(${((1 - v) * 6).toFixed(1)}px)`; });
       set(0);

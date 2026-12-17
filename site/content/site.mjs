@@ -12,7 +12,8 @@ export const site = {
   // CHỜ CHỊ: hai bản PDF ghi 432–434, ảnh đoàn trên Facebook ghi 434. Tên công ty cũng khác (TNHH / Cổ phần).
   // Khi chưa chốt, trang hiện ô trống có ghi chú.
   company: 'Công ty TNHH Thương mại Dịch vụ Du lịch HAY TOUR',
-  address: '', addressNote: '432–434 hay 434 Nguyễn Đình Chiểu? (chờ chị chốt)',
+  // HAY TOUR chốt 17/12 (phiếu #3): 434 Nguyễn Đình Chiểu. Phường/quận chưa ghi để tránh sai.
+  address: '434 Nguyễn Đình Chiểu, TP.HCM', addressNote: '',
   facebook: 'https://www.facebook.com/dulichhaytour',
   pixelId: '1336828777718273',
   description: 'HAY TOUR — những hành trình được chọn kỹ, đi cùng người dẫn đường tận tâm. Tour Trung Quốc, Pakistan, Trung Á, châu Phi, Nam Cực và visa.',

@@ -10,25 +10,28 @@ export const home = {
     perImage: 5200, // ms mỗi ảnh
     frames: [
       // Mỗi tour một ảnh (chị dặn 16/12): ưu tiên ảnh đoàn, chụp ngang. Câu Pakistan và Tây An do chị chốt; 3 câu còn lại viết theo nhịp hai câu đó, TẠM, chờ anh Trường duyệt.
+      // Thứ tự chốt 17/12 (phiếu #3): Pakistan → Giang Tây → Hokkaido → Hồ Brienz → Nam Cực → Tây An.
       { tour: 'pakistan-cung-duong-mua-xuan', name: 'Pakistan mùa xuân', img: 'canh-pakistan-hunza-thu', pos: '50% 55%', zoom: 'in', tag: ['Mùa hoa mơ nở', 'dưới chân núi tuyết.'], fixed: true, unsure: 'Ảnh cảnh 3200px, chưa rõ nguồn, không phải ảnh đoàn: cần ảnh 4K', alt: 'Thung lũng Hunza, dòng sông giữa hàng cây vàng dưới núi Karakoram' },
-      { tour: 'hokkaido-tet', name: 'Hokkaido Tết', img: 'cover-hokkaido-jigokudani-hd', pos: '50% 45%', zoom: 'out', tag: ['Tết đến trên núi tuyết,', 'suối nóng thở thành mây.'], fixed: true, unsure: 'Ảnh cover chị gửi 17/12 (Jigokudani, Noboribetsu), gốc 1000px đã phóng: cần bản lớn hơn; chưa rõ nguồn ảnh', alt: 'Thung lũng địa ngục Jigokudani phủ tuyết, khói suối nóng bốc lên' },
-      { tour: 'nam-cuc', name: 'Nam Cực', img: 'fb-doan-nam-cuc-livingston-hd', pos: '50% 62%', zoom: 'in', tag: ['Đến tận cùng trái đất,', 'nghe gió kể chuyện lục địa trắng.'], unsure: 'Ảnh đoàn từ Facebook chỉ 900px, đã phóng và làm nét: cần ảnh gốc để thật nét', alt: 'Đoàn Hay Tour trên đảo Livingston, Nam Cực' },
       { tour: 'giang-tay-phuc-kien', name: 'Giang Tây – Phúc Kiến', img: 'cover-lang-co-dem-hd', pos: '50% 50%', zoom: 'in', tag: ['Đêm xuống, làng ngói cổ', 'thắp đèn chờ người phương xa.'], unsure: 'Ảnh cover chị gửi 17/12, gốc 1024px đã phóng: cần bản lớn hơn; chưa rõ địa danh và nguồn ảnh', alt: 'Làng mái ngói cổ lên đèn lúc chạng vạng, nhìn từ trên cao' },
+      { tour: 'hokkaido-tet', name: 'Hokkaido Tết', img: 'cover-hokkaido-jigokudani-hd', pos: '50% 45%', zoom: 'out', tag: ['Tết đến trên núi tuyết,', 'suối nóng thở thành mây.'], fixed: true, unsure: 'Ảnh cover chị gửi 17/12 (Jigokudani, Noboribetsu), gốc 1000px đã phóng: cần bản lớn hơn; chưa rõ nguồn ảnh', alt: 'Thung lũng địa ngục Jigokudani phủ tuyết, khói suối nóng bốc lên' },
+      { tour: 'ho-brienz', name: 'Hồ Brienz', img: 'ho-brienz', pos: '50% 54%', zoom: 'in', tag: ['Bên hồ Brienz,', 'gió lướt qua chân núi.'], href: '/cau-chuyen/', cta: 'Xem câu chuyện', unsure: 'Ảnh Brienz từ Drive (1400px), chưa rõ nguồn; chưa có video. Điểm đến biên tập, không giá/lịch', alt: 'Làng ven hồ Brienz, nước xanh ngọc dưới chân dãy Alps, Thụy Sĩ' },
+      { tour: 'nam-cuc', name: 'Nam Cực', img: 'fb-doan-nam-cuc-livingston-hd', pos: '50% 62%', zoom: 'in', tag: ['Đến tận cùng trái đất,', 'nghe gió kể chuyện lục địa trắng.'], unsure: 'Ảnh đoàn từ Facebook chỉ 900px, đã phóng và làm nét: cần ảnh gốc để thật nét', alt: 'Đoàn Hay Tour trên đảo Livingston, Nam Cực' },
       { tour: 'tay-an-lac-duong', name: 'Tây An – Lạc Dương', img: 'doan-tay-an-cong-thieu-lam', pos: '50% 0%', zoom: 'in', tag: ['Đi qua bốn kinh đô,', 'nghe đá kể chuyện ngàn năm.'], fixed: true, alt: 'Đoàn Hay Tour trước cổng Thiếu Lâm Tự' },
     ],
   },
   letter: {
     eyebrow: 'Thư ngỏ',
-    // Chưa có thư thật của anh Trường. Câu đầu do chị chốt; lời chào và các đoạn sau TẠM, chờ anh Trường viết/duyệt.
+    // Bản thư ngỏ đã duyệt (phiếu #3, review/homepage/opening.html, 17/12). *...* là cụm nhấn.
     hello: 'Gửi quý khách,',
     paras: [
-      'Gần 20 năm dẫn đoàn, tôi đã đi hơn 120 quốc gia và vùng lãnh thổ.',
-      'Tôi đã thấy hoa mơ nở dưới chân núi tuyết, nghe đá kể chuyện ngàn năm, đứng lặng giữa lục địa trắng.',
-      'Mỗi nơi đẹp theo một cách riêng, nhưng chuyến đi chỉ trọn vẹn khi có người đồng hành.',
-      'Hay Tour không đi lối mòn. Chúng tôi chọn kỹ từng con đường, để quý khách đường xa không mỏi.',
+      'Tôi là Trần Văn Trường. Gần 20 năm làm nghề dẫn đoàn quốc tế, tôi đã có dịp đặt chân đến hơn 120 quốc gia và vùng lãnh thổ. Tôi đã *nghe đá kể chuyện ngàn năm*, đã *thấy hoa mơ nở dưới chân núi tuyết* và từng *đứng lặng giữa lục địa trắng*.',
+      'Nhưng thú thật, càng đi nhiều, tôi càng thấy kiến thức của nhân loại là vô cùng tận. Tôi vẫn *say sưa như một đứa trẻ* chập chững tiếp cận tri thức của bà mẹ thiên nhiên.',
+      'Tôi không cho phép sự lặp lại biến mình thành một kẻ thợ hành nghề máy móc. Từng bản tin thời tiết, từng biến động chính trị, từng biến động của dòng hải lưu đều được tôi và đội ngũ *quan sát bằng tình yêu của những kẻ đang say đắm trong những ngày hẹn hò đầu*.',
+      'Cuộc tình nào cũng là cuộc tình đầu tiên. Dù là đoàn thứ 1 hay thứ 100 của HAY TOUR, tôi và đội ngũ đều *chuẩn bị tất cả mọi thứ với sự cẩn trọng và hồi hộp như thuở đầu*. Đó cũng là triết lý làm nghề của tôi và là triết lý tôi mang theo khi sáng lập HAY TOUR.',
     ],
+    tagline: '*Muốn đi tour hay, đi cùng HAY TOUR.*',
+    approved: true,
     // Mẫu C (chị chọn): thư nằm đè lên ảnh hero; hero ghim lại, tối dần và dừng ở ảnh đang chạy.
-    firstFixed: true,
     sign: 'Trần Văn Trường',
     role: 'CEO Hay Tour',
     img: 'tam/nguoi-sang-lap-doc', // chờ ảnh chân dung anh Trường
