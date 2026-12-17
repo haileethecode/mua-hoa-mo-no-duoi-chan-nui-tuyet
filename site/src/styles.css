@@ -1182,7 +1182,7 @@ html[data-theme="sang"] {
 html[data-theme="sang"] body {
   background: #e9f0e4 radial-gradient(70% 900px at 8% 0, rgba(64, 160, 92, .16) 0%, rgba(64, 160, 92, 0) 70%) no-repeat;
 }
-html[data-theme="sang"] .hdr, html[data-theme="sang"] .hdr.is-solid { color: var(--ink); background: rgba(233, 240, 228, .82); box-shadow: 0 1px 0 var(--line); }
+html[data-theme="sang"] .hdr, html[data-theme="sang"] .hdr.is-solid { color: var(--ink); background: rgba(238, 244, 234, .96); box-shadow: 0 1px 0 var(--line); }
 html[data-theme="sang"] .hdr.mega-open { background: rgba(240, 245, 236, .97); }
 html[data-theme="sang"] .hdr__tel { border-color: rgba(23, 25, 21, .25); }
 html[data-theme="sang"] .mega__panel { color: var(--ink); background: #f3f7ef; box-shadow: 0 30px 60px rgba(23, 40, 28, .18); border-top: 1px solid var(--line); }
@@ -1212,3 +1212,7 @@ html[data-theme="sang"] .mega__side { border-left-color: var(--line); }
 html[data-theme="sang"] .mega__fine, html[data-theme="sang"] .mega__dep em { color: var(--ink-2); }
 html[data-theme="sang"] .mega__dep, html[data-theme="sang"] .menu nav a, html[data-theme="sang"] .menu .mmenu { border-color: var(--line); }
 html[data-theme="sang"] .mega__card { color: #fff; }
+/* thanh danh mục ở giao diện Sáng: nền gần đặc, chữ đen than đậm hơn để luôn đọc rõ dù nằm trên ảnh sáng hay tối */
+html[data-theme="sang"] .hdr .hdr__nav { color: #121411; font-weight: 500; }
+html[data-theme="sang"] .hdr .logo__word { color: #121411; }
+html[data-theme="sang"] .hdr { text-shadow: none; }

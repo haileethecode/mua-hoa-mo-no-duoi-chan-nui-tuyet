@@ -159,6 +159,8 @@
     };
     segs.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
     togs.forEach(b => b.addEventListener('click', () => setTheme(html.getAttribute('data-theme') === 'sang' ? 'toi' : 'sang')));
+    // dự phòng khi trình xem chặn đoạn script trong <head>
+    try { if (!html.hasAttribute('data-theme') && localStorage.getItem('ht-theme') === 'sang') html.setAttribute('data-theme', 'sang'); } catch (e) {}
     paint();
   }
   const bx = $('[data-bx]');
