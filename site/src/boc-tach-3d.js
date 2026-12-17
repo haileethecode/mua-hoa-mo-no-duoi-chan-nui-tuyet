@@ -17,20 +17,31 @@ function init(root) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor(0x000000, 0);
 
-  const BG = new THREE.Color(getComputedStyle(root).getPropertyValue('--bx-bg').trim() || '#f6f4ef');
+  const HORIZON = new THREE.Color('#e0b27a'), SKY_TOP = new THREE.Color('#0f3426'), SKY_MID = new THREE.Color('#4f826a');
+  const BG = HORIZON;
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(BG, 900, 3200);
+  scene.fog = new THREE.Fog(BG, 700, 3400);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.3, 6000);
 
   // ---------- ánh sáng: nắng sa mạc buổi chiều ----------
-  scene.add(new THREE.HemisphereLight(0xfdfaf3, 0xcbb38a, 1.25));
-  const sun = new THREE.DirectionalLight(0xfff0d8, 3.1);
-  sun.position.set(320, 300, 170);
+  // bầu trời: vòm lớn tô chuyển màu theo độ cao, chân trời luôn khớp màu sương
+  {
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(5200, 32, 16), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { top: { value: SKY_TOP }, mid: { value: SKY_MID }, hor: { value: HORIZON } },
+      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; varying vec3 vP; void main(){ float h = max(vP.y, 0.0); vec3 c = mix(hor, mid, smoothstep(0.0, 0.09, h)); c = mix(c, top, smoothstep(0.07, 0.42, h)); gl_FragColor = vec4(c, 1.0); }',
+    }));
+    sky.renderOrder = -1; scene.add(sky);
+  }
+  scene.add(new THREE.HemisphereLight(0x9fc4b4, 0x6e5034, 0.95));
+  const sun = new THREE.DirectionalLight(0xffc48a, 3.6);
+  sun.position.set(430, 165, 250);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -240, right: 240, top: 240, bottom: -240, near: 50, far: 1200 });

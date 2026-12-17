@@ -632,7 +632,7 @@ function pageBocTach(ep) {
   </div>
 </section>`;
   const jsonld = { '@context': 'https://schema.org', '@type': 'Article', headline: ep.seoTitle, description: ep.seoDesc, inLanguage: 'vi', about: { '@type': 'LandmarksOrHistoricalBuildings', name: 'Kim tự tháp Khufu', address: ep.place }, publisher: { '@type': 'TravelAgency', name: 'Hay Tour', url: site.domain, telephone: site.hotline }, mainEntityOfPage: `${site.domain}/boc-tach/${ep.slug}/` };
-  return layout({ title: ep.seoTitle, description: ep.seoDesc, path: `/boc-tach/${ep.slug}/`, body, headerTone: 'ink', contact: false, footer: false, bodyClass: 'page-light page-bx', jsonld, modules: ['/assets/boc-tach-3d.js'] });
+  return layout({ title: ep.seoTitle, description: ep.seoDesc, path: `/boc-tach/${ep.slug}/`, body, headerTone: 'ink', contact: false, footer: false, bodyClass: 'page-cine page-bx', jsonld, modules: ['/assets/boc-tach-3d.js'] });
 }
 
 function pageStories() {
