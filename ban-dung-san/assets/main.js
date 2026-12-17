@@ -141,18 +141,25 @@
   }
 
   /* ---- bóc tách di sản: chọn lớp, mô hình 3D chuyển cảnh (boc-tach-3d.js nghe sự kiện bx:go) ---- */
-  // hai giao diện cho trang bóc tách: Tối (xanh lá hoà đen) và Sáng (giấy ngà, quầng xanh nhạt); nhớ lựa chọn
-  const themeBtns = document.querySelectorAll('[data-theme]');
-  if (themeBtns.length) {
-    const setTheme = t => {
-      document.body.classList.toggle('page-cine', t !== 'sang');
-      document.body.classList.toggle('page-light', t === 'sang');
-      themeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === t)));
-      try { localStorage.setItem('bx-theme', t); } catch (e) {}
+  // hai giao diện cho cả website: Tối (mặc định) và Sáng (nền Lá non). Lựa chọn lưu ở localStorage 'ht-theme';
+  // đoạn script nhỏ trong <head> đặt data-theme trước khi trang hiện để không nháy.
+  {
+    const html = document.documentElement;
+    const segs = document.querySelectorAll('[data-theme]');
+    const togs = document.querySelectorAll('[data-theme-toggle]');
+    const paint = () => {
+      const sang = html.getAttribute('data-theme') === 'sang';
+      segs.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.theme === 'sang') === sang)));
+      togs.forEach(b => { b.setAttribute('aria-pressed', String(sang)); b.setAttribute('aria-label', sang ? 'Chuyển sang giao diện tối' : 'Chuyển sang giao diện sáng'); });
     };
-    let saved = null; try { saved = localStorage.getItem('bx-theme'); } catch (e) {}
-    if (saved === 'sang') setTheme('sang');
-    themeBtns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
+    const setTheme = t => {
+      if (t === 'sang') html.setAttribute('data-theme', 'sang'); else html.removeAttribute('data-theme');
+      try { localStorage.setItem('ht-theme', t); } catch (e) {}
+      paint();
+    };
+    segs.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
+    togs.forEach(b => b.addEventListener('click', () => setTheme(html.getAttribute('data-theme') === 'sang' ? 'toi' : 'sang')));
+    paint();
   }
   const bx = $('[data-bx]');
   if (bx) {

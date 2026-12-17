@@ -1007,15 +1007,15 @@ html[data-demo-on] .hero.is-dim .show__img[data-unsure].is-on::after { display: 
 html[data-demo-on] .letter--photo [data-tam] { outline: none; }
 
 /* ================= NỀN SÁNG (thử trên trang Bóc tách) =================
-   Chị muốn nền trắng, đừng lạm dụng nền đen. Đổi biến màu trong phạm vi body.page-light. */
-body.page-light {
+   Chị muốn nền trắng, đừng lạm dụng nền đen. Đổi biến màu trong phạm vi html[data-theme="sang"] body.page-bx. */
+html[data-theme="sang"] body.page-bx {
   --paper: #f3f1ec; --paper-2: #ffffff; --paper-3: #ebe8e1;
   --ink: #171915; --ink-2: #4b4e46; --ink-3: #82857c; --line: rgba(23, 25, 21, .1);
   --green-2: #2a7d35; --note: #ffffff; --note-ink: #171915;
   background: var(--paper); color: var(--ink);
 }
-body.page-light .hdr, body.page-light .hdr.is-solid { color: var(--ink); background: rgba(243, 241, 236, .85); box-shadow: 0 1px 0 var(--line); }
-body.page-light .hdr__tel { border-color: rgba(23, 25, 21, .25); }
+html[data-theme="sang"] body.page-bx .hdr, html[data-theme="sang"] body.page-bx .hdr.is-solid { color: var(--ink); background: rgba(243, 241, 236, .85); box-shadow: 0 1px 0 var(--line); }
+html[data-theme="sang"] body.page-bx .hdr__tel { border-color: rgba(23, 25, 21, .25); }
 
 /* ================= BÓC TÁCH DI SẢN: một màn hình ================= */
 .page-bx { overflow: hidden; }
@@ -1104,7 +1104,7 @@ html[data-demo-on] .page-light [data-tam] { outline-color: rgba(42, 125, 53, .5)
 /* ================= NỀN ĐIỆN ẢNH: xanh lá Hay Tour hoà đen (17/12) =================
    Chị thấy nền trắng chán, đen phẳng cũng không thích: dùng xanh lá đậm chuyển dần sang đen,
    có quầng sáng và hạt nhiễu nhẹ như khung phim. */
-body.page-cine {
+html:not([data-theme="sang"]) body.page-cine {
   --paper: #07110c; --paper-2: rgba(14, 34, 25, .62); --ink: #f1efe7; --ink-2: #c3c9bf; --ink-3: #8d9a8f;
   --line: rgba(170, 230, 190, .12); --green-2: #7fd58f; --note: #0b1a12; --note-ink: #f1efe7;
   color: var(--ink);
@@ -1114,25 +1114,25 @@ body.page-cine {
     linear-gradient(160deg, #10291c 0%, #081610 45%, #040906 100%);
   background-attachment: fixed;
 }
-body.page-cine::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .06; mix-blend-mode: overlay;
+html:not([data-theme="sang"]) body.page-cine::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .06; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-body.page-cine .bx-board { background: rgba(10, 26, 18, .45); border: 1px solid var(--line); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .04); backdrop-filter: blur(6px); }
-body.page-cine .bx-view { background: #a7c6dc url(../media/boc-tach/khufu-poster.webp) center / cover no-repeat; box-shadow: inset 0 0 0 1px rgba(170, 230, 190, .1); }
-body.page-cine .bx-view::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(3, 10, 6, .55) 100%); }
-body.page-cine .bx-card { background: rgba(12, 30, 21, .66); border-color: var(--line); backdrop-filter: blur(10px); }
-body.page-cine .bx-layers button:hover { background: rgba(127, 213, 143, .08); }
-body.page-cine .bx-layers button.is-on { background: rgba(127, 213, 143, .16); }
-body.page-cine .bx-nav button { background: rgba(255, 255, 255, .04); color: var(--ink); }
-body.page-cine .bx-nav button.is-on { background: var(--cherry); border-color: var(--cherry); color: #fff; }
-body.page-cine .bx-pin__tag { background: rgba(8, 20, 14, .82); backdrop-filter: blur(8px); border: 1px solid rgba(170, 230, 190, .18); }
-body.page-cine .bx-pin__tag b { color: #fff; }
-body.page-cine .bx-pin__tag small { color: #a9c9b1; }
-body.page-cine .bx-pin::after { background: rgba(255, 255, 255, .6); }
-body.page-cine .bx-pin::before { box-shadow: 0 0 0 3px rgba(8, 20, 14, .7), 0 0 14px 2px rgba(127, 213, 143, .7); background: var(--green-2); }
-body.page-cine .bx-hud, body.page-cine .bx-hint { background: rgba(8, 20, 14, .7); color: var(--ink-2); backdrop-filter: blur(8px); z-index: 2; }
-body.page-cine .bx-hud b { color: #fff; }
-body.page-cine .bx-pane__big b { color: #fff; }
-body.page-cine .bx-check, html[data-demo-on] body.page-cine .bx-check { background: rgba(12, 30, 21, .66); border-color: rgba(127, 213, 143, .5); color: var(--ink-2); }
+html:not([data-theme="sang"]) body.page-cine .bx-board { background: rgba(10, 26, 18, .45); border: 1px solid var(--line); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .04); backdrop-filter: blur(6px); }
+html:not([data-theme="sang"]) body.page-cine .bx-view { background: #a7c6dc url(../media/boc-tach/khufu-poster.webp) center / cover no-repeat; box-shadow: inset 0 0 0 1px rgba(170, 230, 190, .1); }
+html:not([data-theme="sang"]) body.page-cine .bx-view::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(3, 10, 6, .55) 100%); }
+html:not([data-theme="sang"]) body.page-cine .bx-card { background: rgba(12, 30, 21, .66); border-color: var(--line); backdrop-filter: blur(10px); }
+html:not([data-theme="sang"]) body.page-cine .bx-layers button:hover { background: rgba(127, 213, 143, .08); }
+html:not([data-theme="sang"]) body.page-cine .bx-layers button.is-on { background: rgba(127, 213, 143, .16); }
+html:not([data-theme="sang"]) body.page-cine .bx-nav button { background: rgba(255, 255, 255, .04); color: var(--ink); }
+html:not([data-theme="sang"]) body.page-cine .bx-nav button.is-on { background: var(--cherry); border-color: var(--cherry); color: #fff; }
+html:not([data-theme="sang"]) body.page-cine .bx-pin__tag { background: rgba(8, 20, 14, .82); backdrop-filter: blur(8px); border: 1px solid rgba(170, 230, 190, .18); }
+html:not([data-theme="sang"]) body.page-cine .bx-pin__tag b { color: #fff; }
+html:not([data-theme="sang"]) body.page-cine .bx-pin__tag small { color: #a9c9b1; }
+html:not([data-theme="sang"]) body.page-cine .bx-pin::after { background: rgba(255, 255, 255, .6); }
+html:not([data-theme="sang"]) body.page-cine .bx-pin::before { box-shadow: 0 0 0 3px rgba(8, 20, 14, .7), 0 0 14px 2px rgba(127, 213, 143, .7); background: var(--green-2); }
+html:not([data-theme="sang"]) body.page-cine .bx-hud, html:not([data-theme="sang"]) body.page-cine .bx-hint { background: rgba(8, 20, 14, .7); color: var(--ink-2); backdrop-filter: blur(8px); z-index: 2; }
+html:not([data-theme="sang"]) body.page-cine .bx-hud b { color: #fff; }
+html:not([data-theme="sang"]) body.page-cine .bx-pane__big b { color: #fff; }
+html:not([data-theme="sang"]) body.page-cine .bx-check, html[data-demo-on] html:not([data-theme="sang"]) body.page-cine .bx-check { background: rgba(12, 30, 21, .66); border-color: rgba(127, 213, 143, .5); color: var(--ink-2); }
 html[data-demo-on] .page-cine [data-tam] { outline-color: rgba(127, 213, 143, .45); }
 
 /* ================= HAI GIAO DIỆN: Sáng / Tối (17/12) =================
@@ -1140,21 +1140,74 @@ html[data-demo-on] .page-cine [data-tam] { outline-color: rgba(127, 213, 143, .4
 .bx-theme { position: absolute; right: 12px; top: 12px; z-index: 3; display: flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(255, 255, 255, .8); backdrop-filter: blur(8px); box-shadow: 0 1px 0 rgba(0, 0, 0, .06); }
 .bx-theme button { border: 0; background: transparent; color: var(--ink-2); font: 500 12px/1 var(--sans); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
 .bx-theme button[aria-pressed="true"] { background: var(--green-2); color: #fff; }
-body.page-cine .bx-theme { background: rgba(8, 20, 14, .7); border: 1px solid rgba(170, 230, 190, .18); }
-body.page-cine .bx-theme button[aria-pressed="true"] { background: var(--green-2); color: #06120b; }
-body.page-light.page-bx {
+html:not([data-theme="sang"]) body.page-cine .bx-theme { background: rgba(8, 20, 14, .7); border: 1px solid rgba(170, 230, 190, .18); }
+html:not([data-theme="sang"]) body.page-cine .bx-theme button[aria-pressed="true"] { background: var(--green-2); color: #06120b; }
+html[data-theme="sang"] body.page-bx {
   background:
     radial-gradient(80% 60% at 12% -10%, rgba(64, 160, 92, .22) 0%, rgba(64, 160, 92, 0) 60%),
     radial-gradient(60% 50% at 100% 110%, rgba(47, 138, 58, .12) 0%, rgba(47, 138, 58, 0) 60%),
     linear-gradient(170deg, #e9f0e4 0%, #dde8d6 100%); /* Lá non: chị chọn 17/12 */
   background-attachment: fixed;
 }
-body.page-light .bx-view { background: #a7c6dc url(../media/boc-tach/khufu-poster.webp) center / cover no-repeat; }
-body.page-light .bx-card { background: rgba(255, 255, 255, .86); box-shadow: 0 18px 40px -28px rgba(23, 40, 28, .35); }
-body.page-light .bx-board { background: rgba(255, 255, 255, .35); border: 1px solid var(--line); }
-body.page-light .bx-layers button.is-on { background: rgba(42, 125, 53, .1); }
-body.page-light .bx-nav button.is-on { background: var(--cherry); border-color: var(--cherry); color: #fff; }
-body.page-light .demo-toggle { background: #fff; color: var(--ink); border-color: rgba(42, 125, 53, .35); }
+html[data-theme="sang"] body.page-bx .bx-view { background: #a7c6dc url(../media/boc-tach/khufu-poster.webp) center / cover no-repeat; }
+html[data-theme="sang"] body.page-bx .bx-card { background: rgba(255, 255, 255, .86); box-shadow: 0 18px 40px -28px rgba(23, 40, 28, .35); }
+html[data-theme="sang"] body.page-bx .bx-board { background: rgba(255, 255, 255, .35); border: 1px solid var(--line); }
+html[data-theme="sang"] body.page-bx .bx-layers button.is-on { background: rgba(42, 125, 53, .1); }
+html[data-theme="sang"] body.page-bx .bx-nav button.is-on { background: var(--cherry); border-color: var(--cherry); color: #fff; }
+html[data-theme="sang"] body.page-bx .demo-toggle { background: #fff; color: var(--ink); border-color: rgba(42, 125, 53, .35); }
 @media (max-width: 899px) { .bx-theme { top: auto; bottom: 10px; right: 10px; } .bx-theme button { padding: 5px 10px; font-size: 11.5px; } }
 @media (max-width: 520px) { .bx-hint { max-width: calc(100% - 140px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
-body.page-light.page-bx .hdr, body.page-light.page-bx .hdr.is-solid { background: rgba(233, 240, 228, .85); }
+html[data-theme="sang"] body.page-bx .hdr, html[data-theme="sang"] body.page-bx .hdr.is-solid { background: rgba(233, 240, 228, .85); }
+
+/* ================= GIAO DIỆN SÁNG CHO CẢ WEBSITE (17/12) =================
+   Chị muốn khách tự chọn Sáng hay Tối. Tối giữ nguyên như bản 4. Sáng dùng nền Lá non (chị chọn).
+   Bật bằng html[data-theme="sang"]; nút ở thanh menu (.hdr__theme) và trên khung 3D trang bóc tách. */
+.hdr__theme { flex: none; width: 40px; height: 40px; display: inline-grid; place-items: center; border-radius: 999px; background: transparent; color: inherit; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding: 0; transition: border-color .25s, background .25s; }
+.hdr__theme:hover { border-color: currentColor; }
+.hdr__theme svg { width: 19px; height: 19px; grid-area: 1 / 1; transition: opacity .25s, transform .35s var(--ease); }
+.hdr__theme .i-moon { opacity: 0; transform: rotate(-40deg) scale(.7); }
+html[data-theme="sang"] .hdr__theme .i-sun { opacity: 0; transform: rotate(40deg) scale(.7); }
+html[data-theme="sang"] .hdr__theme .i-moon { opacity: 1; transform: none; }
+.hdr__nav + .hdr__theme { margin-left: -12px; }
+@media (max-width: 1023px) { .hdr__theme { margin-left: auto; width: 38px; height: 38px; } .hdr__theme ~ .hdr__menu { margin-left: 0; } }
+
+html[data-theme="sang"] {
+  --paper: #e9f0e4; --paper-2: #f5f8f1; --paper-3: #dde8d6;
+  --ink: #171915; --ink-2: #474b43; --ink-3: #6b7166; --line: rgba(23, 25, 21, .12);
+  --lime: #dde8d6; --green-2: #2a7d35;
+  --note: #ffffff; --note-ink: #171915;
+  color-scheme: light;
+}
+html[data-theme="sang"] body {
+  background: #e9f0e4 radial-gradient(70% 900px at 8% 0, rgba(64, 160, 92, .16) 0%, rgba(64, 160, 92, 0) 70%) no-repeat;
+}
+html[data-theme="sang"] .hdr, html[data-theme="sang"] .hdr.is-solid { color: var(--ink); background: rgba(233, 240, 228, .82); box-shadow: 0 1px 0 var(--line); }
+html[data-theme="sang"] .hdr.mega-open { background: rgba(240, 245, 236, .97); }
+html[data-theme="sang"] .hdr__tel { border-color: rgba(23, 25, 21, .25); }
+html[data-theme="sang"] .mega__panel { color: var(--ink); background: #f3f7ef; box-shadow: 0 30px 60px rgba(23, 40, 28, .18); border-top: 1px solid var(--line); }
+html[data-theme="sang"] .menu { background: #edf3e9; color: var(--ink); }
+html[data-theme="sang"] .demo-toggle { background: #fff; color: var(--ink); border-color: rgba(42, 125, 53, .35); }
+html[data-theme="sang"] .bar__zalo { background: #fff; color: var(--ink); }
+/* các dải nền tối (bản đồ, video, đội ngũ, lo lắng, các bước) chuyển sang lá non đậm hơn một bậc */
+html[data-theme="sang"] :is(.world, .reels, .crew-home, .worries, .steps--dark) { background: #dde8d6; color: var(--ink); }
+html[data-theme="sang"] .crew-home .link-more { color: var(--ink); }
+html[data-theme="sang"] .reels .lede, html[data-theme="sang"] .reel__d, html[data-theme="sang"] .worry__a, html[data-theme="sang"] .steps--dark .step p, html[data-theme="sang"] .world__col p { color: var(--ink-2); }
+html[data-theme="sang"] .worry, html[data-theme="sang"] .steps--dark .step, html[data-theme="sang"] .world__col { border-color: rgba(23, 25, 21, .14); }
+html[data-theme="sang"] .world__col h3 small { color: var(--ink-3); }
+html[data-theme="sang"] .world__land { fill: #c3d3ba; stroke: #b2c4a8; }
+html[data-theme="sang"] .world__dot { fill: var(--cherry); stroke: rgba(47, 138, 58, .25); }
+html[data-theme="sang"] .reel__media, html[data-theme="sang"] .crew-home__p img { background: #cfdcc7; }
+@media (max-width: 899px) {
+  .hdr__nav + .hdr__theme { margin-left: auto; margin-right: -22px; }
+  /* nút ghi chú demo xuống góc trái, trên thanh Zalo/Gọi, để thanh menu đủ chỗ cho nút sáng/tối */
+  .demo-toggle { top: auto; right: auto; left: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+html[data-theme="sang"][data-tone] .hdr:not(.is-solid) { color: var(--ink); }
+html[data-theme="sang"].menu-open .hdr { color: var(--ink) !important; background: rgba(237, 243, 233, .97); }
+html[data-theme="sang"] .mega__h { color: var(--ink-3); }
+html[data-theme="sang"] :is(.mega__col, .mega__side) a { color: var(--ink); }
+html[data-theme="sang"] :is(.mega__col, .mega__side) a:hover { color: var(--cherry); }
+html[data-theme="sang"] .mega__side { border-left-color: var(--line); }
+html[data-theme="sang"] .mega__fine, html[data-theme="sang"] .mega__dep em { color: var(--ink-2); }
+html[data-theme="sang"] .mega__dep, html[data-theme="sang"] .menu nav a, html[data-theme="sang"] .menu .mmenu { border-color: var(--line); }
+html[data-theme="sang"] .mega__card { color: #fff; }

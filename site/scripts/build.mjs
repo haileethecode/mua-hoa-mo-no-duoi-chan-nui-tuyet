@@ -98,6 +98,7 @@ ${PROD ? `<link rel="canonical" href="${site.domain}${path}">` : '<meta name="ro
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces-vietnamese-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var t=localStorage.getItem('ht-theme')||localStorage.getItem('bx-theme');if(t==='sang')document.documentElement.setAttribute('data-theme','sang')}catch(e){}</script>
 <link rel="stylesheet" href="/assets/fonts.css?v=${BUILD}">
 <link rel="stylesheet" href="/assets/styles.css?v=${BUILD}">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
@@ -109,6 +110,7 @@ ${pixel}
   <div class="hdr__in">
     ${logo}
     ${MEGA.desktop}
+    <button class="hdr__theme" type="button" data-theme-toggle aria-pressed="false" aria-label="Chuyển sang giao diện sáng" title="Giao diện sáng / tối"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
     <a class="hdr__tel" href="tel:${site.hotlineTel}">${icon.phone}<span>${site.hotline}</span></a>
     <button class="hdr__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn><span></span><span></span><span class="sr">Mở menu</span></button>
   </div>
