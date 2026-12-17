@@ -75,7 +75,7 @@ const logo = `<a class="logo" href="/" aria-label="Hay Tour, về trang chủ"><
 
 // ---------- khung trang ----------
 let MEGA;
-function layout({ title, description = site.description, path = '/', body, ogImage = '/media/og-share.jpg', headerTone = 'light', contact = true, contactDest = '', jsonld = null }) {
+function layout({ title, description = site.description, path = '/', body, ogImage = '/media/og-share.jpg', headerTone = 'light', contact = true, contactDest = '', jsonld = null, footer: withFooter = true, bodyClass = '', modules = [] }) {
   MEGA = MEGA || megaNav();
   const full = title ? `${title} · Hay Tour` : 'Hay Tour — Đi tour hay!';
   const pixel = PIXEL ? `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${site.pixelId}');fbq('track','PageView');</script><noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=${site.pixelId}&ev=PageView&noscript=1"></noscript>` : `<!-- Facebook Pixel ${site.pixelId}: bật bằng HAYTOUR_PIXEL=on khi build bản chính thức -->`;
@@ -103,7 +103,7 @@ ${PROD ? `<link rel="canonical" href="${site.domain}${path}">` : '<meta name="ro
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
 ${pixel}
 </head>
-<body>
+<body${bodyClass ? ` class="${bodyClass}"` : ''}>
 <a class="skip" href="#noi-dung">Bỏ qua, tới nội dung</a>
 <header class="hdr" data-hdr>
   <div class="hdr__in">
@@ -121,7 +121,7 @@ ${pixel}
 ${body}
 ${contact ? contactBlock(contactDest) : ''}
 </main>
-${footer()}
+${withFooter ? footer() : ''}
 <div class="bar" data-bar>
   <a class="bar__zalo" href="${site.zalo}" target="_blank" rel="noopener" data-track="zalo">${icon.zalo}<span>Nhắn Zalo</span></a>
   <a class="bar__call" href="tel:${site.hotlineTel}" data-track="call">${icon.phone}<span>Gọi ${site.hotline}</span></a>
@@ -132,6 +132,7 @@ ${PROD ? '' : `<button class="demo-toggle" type="button" data-demo-toggle aria-p
 <script src="/assets/vendor/lenis.min.js" defer></script>
 <script>window.HAYTOUR={form:${JSON.stringify(FORM_ENDPOINT)},pixel:${PIXEL}};</script>
 <script src="/assets/main.js?v=${BUILD}" defer></script>
+${modules.map(m => `<script type="module" src="${m}?v=${BUILD}"></script>`).join('\n')}
 </body>
 </html>`;
 }
@@ -580,100 +581,57 @@ function pageVisa(v) {
 
 // ---------- CÂU CHUYỆN ----------
 // ---------- BÓC TÁCH DI SẢN ----------
-// Sơ đồ tự vẽ (không dùng ảnh mạng). Mỗi lớp là một tấm SVG riêng, đặt chồng trong không gian 3D.
-// Phóng to phần phòng bên trong cho dễ nhìn: sơ đồ minh họa, không đúng tỉ lệ.
-const PYR = { l: 40, r: 960, b: 605, apex: [500, 22] };
-function pyramidPlanes() {
-  const { l, r, b } = PYR; const [ax, ay] = PYR.apex;
-  const tri = (inset) => { const k = inset; return `M${l + k * 1.7} ${b - k * .35}L${ax} ${ay + k * 1.25}L${r - k * 1.7} ${b - k * .35}Z`; };
-  const outline = `<path class="bt-ghost" d="${tri(0)}"/>`;
-  // lõi: bậc đá
-  const steps = 15, x0 = l + 30, y0 = b - 6, top = ay + 50, dy = (y0 - top) / steps, dx = (ax - x0) / (steps + 1);
-  const left = [[x0, y0]];
-  for (let i = 0; i < steps; i++) { const x = x0 + i * dx, y = y0 - (i + 1) * dy; left.push([x, y], [x + dx, y]); }
-  const pts = [...left, ...left.slice().reverse().map(([x, y]) => [2 * ax - x, y])];
-  const corePath = 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L') + 'Z';
-  let courses = ''; for (let i = 1; i < steps; i++) { const y = y0 - i * dy; const half = ax - (x0 + i * dx); courses += `<line x1="${(ax - half).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(ax + half).toFixed(1)}" y2="${y.toFixed(1)}"/>`; }
-  let joints = ''; for (let i = 0; i < steps; i++) { const ya = y0 - i * dy, yb = ya - dy; const half = ax - (x0 + i * dx); const n = Math.max(2, Math.round(half / 34)); for (let j = 1; j < 2 * n; j++) { const x = ax - half + (j + (i % 2 ? .5 : 0)) * (half / n); if (x < ax + half - 4) joints += `<line x1="${x.toFixed(1)}" y1="${ya.toFixed(1)}" x2="${x.toFixed(1)}" y2="${yb.toFixed(1)}"/>`; } }
-  // hành lang + phòng (phóng to)
-  const gal = `M298 528L300 478L498 382L496 432Z`;
-  const galRibs = Array.from({ length: 7 }, (_, i) => { const t = (i + 1) / 8; const x1 = 300 + t * 198, y1 = 478 - t * 96; return `<line x1="${x1.toFixed(1)}" y1="${(y1 + 6 + i * 0).toFixed(1)}" x2="${(x1 - 1).toFixed(1)}" y2="${(y1 + 44).toFixed(1)}"/>`; }).join('');
-  const passages = `<path class="bt-pass" d="M92 540L262 600M262 600L298 528"/><path class="bt-pass" d="M300 503L180 548"/>`;
-  const room = { x: 498, y: 362, w: 92, h: 44 };
-  const relieve = Array.from({ length: 5 }, (_, i) => { const y = room.y - 6 - (i + 1) * 15; return `<rect class="bt-cell" x="${room.x - 2}" y="${y}" width="${room.w + 4}" height="11"/><rect class="bt-beam" x="${room.x - 6}" y="${y + 11}" width="${room.w + 12}" height="4"/>`; }).join('');
-  const gableY = room.y - 6 - 5 * 15;
-  const planes = [
-    { id: 'vo', svg: `${outline}<path class="bt-solid" d="${tri(0)}"/><path class="bt-fill bt-fill--casing" fill-rule="evenodd" d="${tri(0)} ${tri(16)}"/><path class="bt-shine" d="M${l + 6} ${b - 2}L${ax} ${ay + 4}"/>`, label: [22, 38] },
-    { id: 'loi', svg: `${outline}<path class="bt-fill bt-fill--core" d="${corePath}"/><g class="bt-lines">${courses}${joints}</g>`, label: [70, 74] },
-    { id: 'hanh-lang', svg: `${outline}${passages}<path class="bt-fill bt-fill--gal" d="${gal}"/><g class="bt-lines bt-lines--strong">${galRibs}</g>`, label: [34, 66] },
-    { id: 'phong-vua', svg: `${outline}<rect class="bt-fill bt-fill--room" x="${room.x}" y="${room.y}" width="${room.w}" height="${room.h}"/><rect class="bt-sarc" x="${room.x + 52}" y="${room.y + 28}" width="26" height="12"/>`, label: [62, 62] },
-    { id: 'giam-tai', svg: `${outline}<g class="bt-fill--relieve">${relieve}</g><path class="bt-fill bt-fill--gable" d="M${room.x - 6} ${gableY}L${room.x + room.w / 2} ${gableY - 26}L${room.x + room.w + 6} ${gableY}Z"/>`, label: [62, 44] },
-  ];
-  return planes;
-}
-
+// Một màn hình, nền sáng: bên trái mô hình 3D dựng giống thật (src/boc-tach-3d.js), bên phải các thẻ gọn.
 function pageBocTach(ep) {
-  const planes = pyramidPlanes();
   const L = ep.layers;
-  const stage = `<div class="bt-stage" data-bt-stage data-active="0">
-    <div class="bt-sky" aria-hidden="true"></div>
-    <div class="bt-stack" data-bt-stack>
-      ${planes.map((p, i) => `<div class="bt-plane" data-plane="${i + 1}" style="--i:${i}">
-        <svg viewBox="0 0 1000 620" role="img" aria-label="${esc(L[i].name)}"><g>${p.svg}</g></svg>
-        <button class="bt-tag" type="button" data-goto="${i + 1}" style="left:${p.label[0]}%;top:${p.label[1]}%"><b>${i + 1}</b><span>${esc(L[i].name)}</span></button>
-      </div>`).join('')}
-    </div>
-    <div class="bt-hud">
-      <div class="bt-meter" aria-hidden="true"><span>Tầng <b data-bt-n>0</b>/${L.length}</span><i><em data-bt-bar></em></i></div>
-      <button class="bt-toggle" type="button" data-bt-toggle aria-pressed="false"><span class="bt-toggle__a">Tách ra</span><span class="bt-toggle__b">Lắp lại</span></button>
-    </div>
-    <p class="bt-scale"${tam()}>Sơ đồ minh họa, các phòng bên trong được phóng to cho dễ nhìn.</p>
-  </div>`;
-  const card = (l) => `<article class="bt-card" id="lop-${l.n}" data-bt-card="${l.n}">
-    <p class="bt-card__no">Lớp ${l.n}<span>/${L.length}</span> · <i>${esc(l.en)}</i></p>
-    <h2 class="bt-card__t">${esc(l.name)}</h2>
-    <p class="bt-big"${tam()}><b>${esc(l.big.value)}</b> <span>${esc(l.big.unit)}</span><small>${esc(l.big.compare)}</small></p>
-    <dl class="bt-dl">
-      <div><dt>Kích thước, số đo</dt><dd${tam()}>${esc(l.size)}</dd></div>
-      <div><dt>Cấu tạo, vật liệu</dt><dd${tam()}>${esc(l.build)}</dd></div>
-      <div><dt>Tác dụng</dt><dd${tam()}>${esc(l.use)}</dd></div>
-      <div><dt>Lịch sử</dt><dd${tam()}>${esc(l.history)}</dd></div>
-    </dl>
-  </article>`;
+  const stat = (k, v, u) => `<div><dt>${k}</dt><dd${tam()}><b>${v}</b>${u ? ` <small>${u}</small>` : ''}</dd></div>`;
+  const panes = [
+    `<div class="bx-pane" data-pane="0"><p class="bx-pane__k">Toàn cảnh hôm nay</p><p class="bx-pane__p"${tam()}>Lớp đá bọc trắng đã mất gần hết, lộ ra các bậc đá vôi. Đỉnh hôm nay cao khoảng 138,5 m. Chọn một lớp bên dưới để bóc ra xem.</p></div>`,
+    ...L.map(l => `<div class="bx-pane" data-pane="${l.n}" hidden>
+      <p class="bx-pane__k"><i>${l.n}</i>${esc(l.name)}</p>
+      <p class="bx-pane__big"${tam()}><b>${esc(l.big.value)}</b> <span>${esc(l.big.unit)}</span></p>
+      <p class="bx-pane__cmp"${tam()}>${esc(l.big.compare)}</p>
+      <p class="bx-pane__p"${tam()}>${esc(l.use)}</p>
+      <details class="bx-more"><summary>Xem chi tiết</summary><dl>
+        <div><dt>Kích thước</dt><dd${tam()}>${esc(l.size)}</dd></div>
+        <div><dt>Vật liệu</dt><dd${tam()}>${esc(l.build)}</dd></div>
+        <div><dt>Lịch sử</dt><dd${tam()}>${esc(l.history)}</dd></div>
+      </dl></details>
+    </div>`),
+    `<div class="bx-pane" data-pane="6" hidden><p class="bx-pane__k">Đứng trước nó</p><p class="bx-pane__p"${tam()}>Đứng dưới chân tháp, ngước lên, mới thấy hết nó lớn cỡ nào. Hay Tour đưa quý khách tới tận nơi, có người dẫn đường kể tiếp phần còn lại.</p></div>`,
+  ].join('');
   const body = `
-<article class="bt" data-bt>
-  <header class="bt-head wrap">
-    <p class="eyebrow"><a href="/cau-chuyen/">Câu chuyện</a> · ${esc(ep.kicker)}</p>
-    <h1 class="bt-h1">${esc(ep.title)}<span>${esc(ep.place)}</span></h1>
-    <p class="bt-lead"${tam()}>${esc(ep.lead)}</p>
-    <dl class="bt-facts">${ep.overview.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd${tam()}>${esc(v)}</dd></div>`).join('')}</dl>
-    <p class="bt-hint">Cuộn xuống để bóc từng lớp, hoặc chạm vào số trên hình.</p>
-  </header>
-  <section class="bt-body wrap" aria-label="Năm lớp của kim tự tháp">
-    ${stage}
-    <div class="bt-cards">
-      ${L.map(card).join('')}
-      <article class="bt-card bt-card--end" data-bt-card="${L.length + 1}">
-        <p class="bt-card__no">Lớp cuối</p>
-        <h2 class="bt-card__t">Đứng trước nó, ngước lên</h2>
-        <p class="bt-end"${tam()}>Hình vẽ chỉ kể được một phần. Đứng dưới chân tháp, chạm tay vào khối đá dưới nắng Giza mới thấy hết nó lớn cỡ nào. Hay Tour đưa quý khách tới tận nơi, có người dẫn đường kể tiếp phần còn lại.</p>
-        <p class="bt-tour"><b>${esc(ep.tour.name)}</b><span${tam()}>${esc(ep.tour.when)}</span></p>
-        <div class="bt-cta">
-          <a class="btn btn--solid" href="#lien-he" data-prefill="${esc(ep.tour.dest)}">Đứng trước nó trong tour Ai Cập của Hay Tour ${icon.arrow}</a>
-          <a class="btn btn--line" href="${site.zalo}" target="_blank" rel="noopener" data-track="zalo">${icon.zalo}Hỏi qua Zalo</a>
-        </div>
-      </article>
+<section class="bx" data-bx aria-labelledby="bx-h">
+  <div class="bx-board">
+    <div class="bx-view">
+      <canvas aria-label="Mô hình 3D Kim tự tháp Khufu, kéo để xoay"></canvas>
+      <div class="bx-pin" data-bx-pin aria-hidden="true"><p class="bx-pin__tag"><b data-bx-pin-t>Đỉnh hôm nay</b><small data-bx-pin-n>138,5 m</small></p></div>
+      <p class="bx-hint">Kéo để xoay</p>
+      <p class="bx-nogl">Trình duyệt này chưa hiện được mô hình 3D. Thông tin từng lớp vẫn ở bên phải.</p>
     </div>
-  </section>
-  <section class="bt-next wrap" aria-labelledby="bt-next-h">
-    <h2 class="bt-next__h" id="bt-next-h">Những tập sau</h2>
-    <ul class="bt-next__list">${nextEpisodes.map((e, i) => `<li><span>Tập ${i + 2}</span><b>${esc(e.title)}</b><i>${esc(e.place)}</i></li>`).join('')}</ul>
-    ${PROD ? '' : `<p class="slot-note slot-note--inline">Demo: danh sách tập sau theo brief, chỉ giữ nơi Hay Tour đang có tour.</p>`}
-  </section>
-  ${PROD ? '' : `<aside class="bt-check wrap" aria-label="Ghi chú cho chị duyệt"><h2>Chỗ cần chị duyệt</h2><ol>${ep.check.map(c => `<li>${esc(c)}</li>`).join('')}</ol></aside>`}
-</article>`;
+    <div class="bx-side">
+      <div class="bx-card bx-card--head">
+        <p class="bx-eyebrow"><span>Bóc tách di sản · Tập ${ep.no}</span><span>${esc(ep.place)}</span></p>
+        <h1 id="bx-h" class="bx-h1">${esc(ep.title)}</h1>
+        <p class="bx-lead"${tam()}>Pharaoh Khufu cho xây khoảng năm 2560 TCN. Gần 3.800 năm, không công trình nào do con người dựng cao hơn.</p>
+        <dl class="bx-stats">${stat('Cao lúc xây', '146,6', 'm')}${stat('Cạnh đáy', '230', 'm')}${stat('Khối đá', '2,3', 'triệu')}</dl>
+      </div>
+      <div class="bx-card bx-detail" aria-live="polite">${panes}</div>
+      <div class="bx-card bx-layers">
+        <p class="bx-label">Bóc từng lớp</p>
+        <ol>${L.map(l => `<li><button type="button" data-go="${l.n}" data-pin-t="${esc(l.name)}" data-pin-n="${esc(l.pin)}"><i>${l.n}</i><b>${esc(l.name)}</b><small${tam()}>${esc(l.sub)}</small></button></li>`).join('')}</ol>
+        <div class="bx-nav"><button type="button" data-go="0" data-pin-t="Đỉnh hôm nay" data-pin-n="138,5 m">Toàn cảnh</button><button type="button" data-step="-1" aria-label="Lớp trước">←</button><button type="button" data-step="1" aria-label="Lớp sau">→</button></div>
+      </div>
+      <div class="bx-card bx-cta">
+        <div><p class="bx-label">Tour đi tới đây</p><p class="bx-tour">${esc(ep.tour.name)}</p><p class="bx-when"${tam()}>${esc(ep.tour.when)}</p></div>
+        <a class="btn btn--solid" href="/?dest=${encodeURIComponent(ep.tour.dest)}#lien-he">Đứng trước nó cùng Hay Tour ${icon.arrow}</a>
+      </div>
+      ${PROD ? '' : `<details class="bx-check"><summary>Chỗ cần chị duyệt (${ep.check.length})</summary><ol>${ep.check.map(c => `<li>${esc(c)}</li>`).join('')}</ol><p>Tập sau theo brief: ${nextEpisodes.map(e => esc(e.title + ' (' + e.place + ')')).join(', ')}.</p></details>`}
+    </div>
+  </div>
+</section>`;
   const jsonld = { '@context': 'https://schema.org', '@type': 'Article', headline: ep.seoTitle, description: ep.seoDesc, inLanguage: 'vi', about: { '@type': 'LandmarksOrHistoricalBuildings', name: 'Kim tự tháp Khufu', address: ep.place }, publisher: { '@type': 'TravelAgency', name: 'Hay Tour', url: site.domain, telephone: site.hotline }, mainEntityOfPage: `${site.domain}/boc-tach/${ep.slug}/` };
-  return layout({ title: ep.seoTitle, description: ep.seoDesc, path: `/boc-tach/${ep.slug}/`, body, headerTone: 'ink', contactDest: ep.tour.dest, jsonld });
+  return layout({ title: ep.seoTitle, description: ep.seoDesc, path: `/boc-tach/${ep.slug}/`, body, headerTone: 'ink', contact: false, footer: false, bodyClass: 'page-light page-bx', jsonld, modules: ['/assets/boc-tach-3d.js'] });
 }
 
 function pageStories() {
@@ -797,6 +755,9 @@ mkdirSync(join(dist, 'assets', 'vendor'), { recursive: true });
 cpSync(join(root, 'public'), dist, { recursive: true });
 cpSync(join(root, 'src', 'styles.css'), join(dist, 'assets', 'styles.css'));
 cpSync(join(root, 'src', 'main.js'), join(dist, 'assets', 'main.js'));
+cpSync(join(root, 'src', 'boc-tach-3d.js'), join(dist, 'assets', 'boc-tach-3d.js'));
+mkdirSync(join(dist, 'assets', 'vendor', 'three'), { recursive: true });
+for (const f of ['three.module.js', 'three.core.js']) cpSync(join(root, 'node_modules', 'three', 'build', f), join(dist, 'assets', 'vendor', 'three', f));
 for (const [from, to] of [['gsap/dist/gsap.min.js', 'gsap.min.js'], ['gsap/dist/ScrollTrigger.min.js', 'ScrollTrigger.min.js'], ['lenis/dist/lenis.min.js', 'lenis.min.js']])
   cpSync(join(root, 'node_modules', from), join(dist, 'assets', 'vendor', to));
 
