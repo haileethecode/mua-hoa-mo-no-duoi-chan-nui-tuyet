@@ -152,10 +152,18 @@
       btns.forEach(b => b.classList.toggle('is-on', +b.dataset.go === cur));
       const b = btns.find(x => +x.dataset.go === cur);
       if (b && pinT) { pinT.textContent = b.dataset.pinT; pinN.textContent = b.dataset.pinN; }
+      const hud = $('[data-bx-hud]', bx); if (b && hud && b.dataset.hud) hud.textContent = b.dataset.hud;
       bx.dataset.state = cur;
       bx.dispatchEvent(new CustomEvent('bx:go', { detail: cur }));
     };
     btns.forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
+    // cuộn chuột trên hình: sang lớp kế tiếp, như trang Everest
+    let wheelAt = 0;
+    const view = $('.bx-view', bx);
+    view && view.addEventListener('wheel', e => {
+      e.preventDefault(); const now = Date.now(); if (now - wheelAt < 900 || Math.abs(e.deltaY) < 8) return;
+      wheelAt = now; go(cur + (e.deltaY > 0 ? 1 : -1));
+    }, { passive: false });
     $$('[data-step]', bx).forEach(b => b.addEventListener('click', () => go(cur + +b.dataset.step)));
     addEventListener('keydown', e => { if (e.target.closest('input,textarea,select')) return; if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
     go(0);

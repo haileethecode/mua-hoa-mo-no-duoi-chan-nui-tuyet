@@ -30,7 +30,7 @@ export const episodes = [
     ],
     layers: [
       {
-        id: 'vo', sub: 'Đá vôi Tura, đã gần mất hết', pin: '146,6 m lúc mới xây', n: 1, name: 'Lớp đá bọc ngoài', en: 'Casing stones',
+        id: 'vo', sub: 'Đá vôi Tura, đã gần mất hết', pin: '146,6 m lúc mới xây', hud: 'Đỉnh lúc mới xây: 146,6 m', n: 1, name: 'Lớp đá bọc ngoài', en: 'Casing stones',
         big: { value: '146,6', unit: 'm', compare: 'cao ngang một tòa nhà khoảng 45 tầng' },
         size: 'Phủ kín bốn mặt, từ đáy lên đỉnh. Khi còn nguyên, tháp cao 146,6 m.',
         build: 'Đá vôi trắng mịn khai thác ở Tura, bên kia sông Nile, mài phẳng để bốn mặt tháp láng như gương.',
@@ -38,7 +38,7 @@ export const episodes = [
         history: 'Gần như toàn bộ lớp bọc đã bị gỡ đi qua nhiều thế kỷ, nhiều khối được đem về xây Cairo. Vì vậy tháp hôm nay thấp hơn và lộ ra từng bậc đá.',
       },
       {
-        id: 'loi', sub: 'Đá vôi Giza, khoảng 2,3 triệu khối', pin: 'Một người cao 1,7 m', n: 2, name: 'Lõi khối đá', en: 'Core masonry',
+        id: 'loi', sub: 'Đá vôi Giza, khoảng 2,3 triệu khối', pin: 'Một người cao 1,7 m', hud: 'Người đứng cạnh cao 1,7 m', n: 2, name: 'Lõi khối đá', en: 'Core masonry',
         big: { value: '2,3', unit: 'triệu khối', compare: 'xếp liền nhau đủ dài để đi bộ nhiều ngày không hết' },
         size: 'Cạnh đáy khoảng 230 m, mỗi cạnh lệch nhau chỉ vài centimet.',
         build: 'Đá vôi khai thác ngay trên cao nguyên Giza, xếp thành từng lớp nằm ngang, khối dưới lớn, càng lên càng nhỏ.',
@@ -46,7 +46,7 @@ export const episodes = [
         history: 'Khoảng 20 năm thi công dưới thời Khufu. Cách người xưa đưa đá lên cao đến nay vẫn còn nhiều giả thuyết.',
       },
       {
-        id: 'hanh-lang', sub: 'Dài khoảng 47 m, cao 8,6 m', pin: '47 m', n: 3, name: 'Đại hành lang', en: 'Grand Gallery',
+        id: 'hanh-lang', sub: 'Dài khoảng 47 m, cao 8,6 m', pin: '47 m', hud: 'Dốc lên từ khoảng 22 m tới 43 m', n: 3, name: 'Đại hành lang', en: 'Grand Gallery',
         big: { value: '47', unit: 'm', compare: 'dài gần bằng nửa sân bóng đá, dốc lên trong lòng tháp' },
         size: 'Dài khoảng 47 m, cao khoảng 8,6 m.',
         build: 'Trần vòm bậc: hai bên tường xếp đá nhô dần vào trong, mỗi lớp lấn ra một chút cho tới khi khép lại.',
@@ -54,7 +54,7 @@ export const episodes = [
         history: 'Được xem là một trong những không gian kiến trúc ấn tượng nhất còn lại từ Ai Cập cổ đại.',
       },
       {
-        id: 'phong-vua', sub: 'Granite đỏ chở từ Aswan', pin: '10,5 × 5,2 m', n: 4, name: 'Phòng Vua', en: "King's Chamber",
+        id: 'phong-vua', sub: 'Granite đỏ chở từ Aswan', pin: '10,5 × 5,2 m', hud: 'Sàn cao khoảng 43 m so với mặt đất', n: 4, name: 'Phòng Vua', en: "King's Chamber",
         big: { value: '1.000', unit: 'km', compare: 'quãng đường khối granite được chở về từ Aswan' },
         size: 'Khoảng 10,5 m × 5,2 m, cao khoảng 5,8 m.',
         build: 'Toàn bộ bằng đá granite đỏ chở từ Aswan về.',
@@ -62,7 +62,7 @@ export const episodes = [
         history: 'Khi được các nhà thám hiểm bước vào, quan tài đã trống, không thấy xác ướp hay đồ tùy táng.',
       },
       {
-        id: 'giam-tai', sub: 'Ngay trên trần Phòng Vua', pin: '5 khoang', n: 5, name: 'Năm khoang giảm tải', en: 'Relieving chambers',
+        id: 'giam-tai', sub: 'Ngay trên trần Phòng Vua', pin: '5 khoang', hud: 'Xếp chồng cao khoảng 17 m trên trần', n: 5, name: 'Năm khoang giảm tải', en: 'Relieving chambers',
         big: { value: '5', unit: 'khoang', compare: 'xếp chồng ngay trên trần Phòng Vua' },
         size: 'Năm khoang thấp, xếp chồng lên nhau, ngăn bằng những dầm granite lớn.',
         build: 'Sàn và trần mỗi khoang là dầm granite, trên cùng là cặp đá vôi dựng nghiêng thành mái nhọn.',
@@ -78,6 +78,7 @@ export const episodes = [
       '"Dài gần bằng nửa sân bóng đá" (Đại hành lang 47 m; sân thường dài 100 đến 110 m) và "đi bộ nhiều ngày không hết" (2,3 triệu khối): hai câu so sánh do em thêm, cần chị duyệt hoặc bỏ.',
       '"Mỗi cạnh đáy lệch nhau chỉ vài centimet", "đem về xây Cairo", "quan tài đã trống": em viết theo hiểu biết chung, chưa đối chiếu nguồn cụ thể. Nhờ ChatGPT hoặc chị kiểm thêm.',
       'Mô hình 3D em tự dựng theo số đo công bố (cao, cạnh đáy, vị trí và kích thước các phòng). Các đường hầm được đơn giản hoá, vị trí gần đúng. Rặng cọ và người đứng cạnh chỉ để thấy cảnh và tỉ lệ. Không dùng ảnh hay mô hình trên mạng.',
+      'Toàn cảnh có thêm kim tự tháp Khafre và Menkaure đặt đúng hướng theo bản đồ; Khafre còn một mảng đá bọc gần đỉnh, em vẽ ước lượng khoảng 30 m trên cùng. Các dòng nhỏ góc trên hình ("dốc lên từ khoảng 22 m tới 43 m", "khoang giảm tải cao khoảng 17 m") em lấy từ số đo dựng mô hình, cần kiểm.',
       'Chiều cao từng hàng đá trong mô hình là ước lượng (hàng dưới cao khoảng 1,5 m, lên trên mỏng dần), không đếm đúng từng hàng thật.',
       'Tour Ai Cập chưa có trang chương trình riêng, nên nút cuối đang mở form tư vấn chọn sẵn "Ai Cập".',
     ],

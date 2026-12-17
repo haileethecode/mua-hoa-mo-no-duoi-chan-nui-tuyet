@@ -606,7 +606,8 @@ function pageBocTach(ep) {
     <div class="bx-view">
       <canvas aria-label="Mô hình 3D Kim tự tháp Khufu, kéo để xoay"></canvas>
       <div class="bx-pin" data-bx-pin aria-hidden="true"><p class="bx-pin__tag"><b data-bx-pin-t>Đỉnh hôm nay</b><small data-bx-pin-n>138,5 m</small></p></div>
-      <p class="bx-hint">Kéo để xoay</p>
+      <p class="bx-hud"><span>29,98° B · 31,13° Đ</span><b data-bx-hud>Giza, ngoại ô Cairo</b></p>
+      <p class="bx-hint">Kéo để xoay · cuộn chuột để bóc lớp tiếp</p>
       <p class="bx-nogl">Trình duyệt này chưa hiện được mô hình 3D. Thông tin từng lớp vẫn ở bên phải.</p>
     </div>
     <div class="bx-side">
@@ -619,8 +620,8 @@ function pageBocTach(ep) {
       <div class="bx-card bx-detail" aria-live="polite">${panes}</div>
       <div class="bx-card bx-layers">
         <p class="bx-label">Bóc từng lớp</p>
-        <ol>${L.map(l => `<li><button type="button" data-go="${l.n}" data-pin-t="${esc(l.name)}" data-pin-n="${esc(l.pin)}"><i>${l.n}</i><b>${esc(l.name)}</b><small${tam()}>${esc(l.sub)}</small></button></li>`).join('')}</ol>
-        <div class="bx-nav"><button type="button" data-go="0" data-pin-t="Đỉnh hôm nay" data-pin-n="138,5 m">Toàn cảnh</button><button type="button" data-step="-1" aria-label="Lớp trước">←</button><button type="button" data-step="1" aria-label="Lớp sau">→</button></div>
+        <ol>${L.map(l => `<li><button type="button" data-go="${l.n}" data-pin-t="${esc(l.name)}" data-pin-n="${esc(l.pin)}" data-hud="${esc(l.hud)}"><i>${l.n}</i><b>${esc(l.name)}</b><small${tam()}>${esc(l.sub)}</small></button></li>`).join('')}</ol>
+        <div class="bx-nav"><button type="button" data-go="0" data-pin-t="Đỉnh hôm nay" data-pin-n="138,5 m" data-hud="Ba kim tự tháp Giza: Khufu, Khafre, Menkaure">Toàn cảnh</button><button type="button" data-step="-1" aria-label="Lớp trước">←</button><button type="button" data-step="1" aria-label="Lớp sau">→</button><button type="button" data-go="6" data-pin-t="" data-pin-n="" data-hud="Ngang tầm mắt, dưới chân tháp">Đứng trước nó</button></div>
       </div>
       <div class="bx-card bx-cta">
         <div><p class="bx-label">Tour đi tới đây</p><p class="bx-tour">${esc(ep.tour.name)}</p><p class="bx-when"${tam()}>${esc(ep.tour.when)}</p></div>

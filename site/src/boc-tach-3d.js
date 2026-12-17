@@ -24,7 +24,7 @@ function init(root) {
 
   const BG = new THREE.Color(getComputedStyle(root).getPropertyValue('--bx-bg').trim() || '#f6f4ef');
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(BG, 700, 2600);
+  scene.fog = new THREE.Fog(BG, 900, 3200);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.3, 6000);
 
   // ---------- ánh sáng: nắng sa mạc buổi chiều ----------
@@ -166,6 +166,38 @@ function init(root) {
     m.castShadow = m.receiveShadow = true; scene.add(m);
   }
 
+  // ---------- hai kim tự tháp bên cạnh, đúng vị trí trên cao nguyên Giza ----------
+  // Toạ độ lấy từ bản đồ: Khafre ở tây nam khoảng 330 m tây, 345 m nam; Menkaure khoảng 570 m tây, 745 m nam.
+  // Khafre còn giữ một mảng đá bọc gần đỉnh. (Ngoài thực tế Khafre đứng trên nền đá cao hơn khoảng 10 m; mô hình chưa thể hiện.)
+  function neighbor({ x, z, base, H, top, lift = 0, cap = 0 }) {
+    const bd = builder(), half = base / 2, hwAt = yy => half * (1 - yy / H);
+    let yy = 0;
+    while (yy < top - 0.01) {
+      const h = Math.min(1.3 - 0.7 * (yy / top), top - yy), y0 = yy, y1 = yy + h, hw = hwAt(y1) + (rnd() - 0.5) * 0.4, L = 8 * h, d = 2 * hw;
+      const uv = (len) => { const o = rnd(); return [[o, 0], [o + len / L, 0], [o + len / L, 1], [o, 1]]; };
+      quad(bd, 0, [-hw, y0, hw], [d, 0, 0], [0, h, 0], [0, 0, 1], uv(d));
+      quad(bd, 0, [hw, y0, -hw], [-d, 0, 0], [0, h, 0], [0, 0, -1], uv(d));
+      quad(bd, 0, [hw, y0, hw], [0, 0, -d], [0, h, 0], [1, 0, 0], uv(d));
+      quad(bd, 0, [-hw, y0, -hw], [0, 0, d], [0, h, 0], [-1, 0, 0], uv(d));
+      quad(bd, 1, [-hw, y1, hw], [d, 0, 0], [0, 0, -d], [0, 1, 0], [[-hw / 7, hw / 7], [hw / 7, hw / 7], [hw / 7, -hw / 7], [-hw / 7, -hw / 7]]);
+      yy = y1;
+    }
+    const g = new THREE.Group(); g.position.set(x, lift, z);
+    const m = new THREE.Mesh(geo(bd), [stoneSide, stoneTop]); m.castShadow = m.receiveShadow = true; g.add(m);
+    if (cap) { // mảng đá bọc còn sót gần đỉnh
+      const r0 = hwAt(top - cap) * Math.SQRT2 + 0.5, r1 = hwAt(top) * Math.SQRT2 + 0.3;
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, cap, 4, 1), new THREE.MeshStandardMaterial({ map: treadTex, color: 0xf1e8d6, roughness: 0.75 }));
+      c.rotation.y = Math.PI / 4; c.position.y = top - cap / 2; c.castShadow = true; g.add(c);
+    }
+    if (lift) { // nền đá
+      const r = new THREE.Mesh(new THREE.BoxGeometry(base + 60, lift, base + 60), new THREE.MeshStandardMaterial({ map: cutTex, color: 0xe6d8bc, roughness: 1 }));
+      r.position.y = -lift / 2; r.receiveShadow = true; g.add(r);
+    }
+    scene.add(g); return g;
+  }
+  neighbor({ x: -328, z: -345, base: 215.3, H: 143.5, top: 136.4, cap: 30 });   // Khafre
+  neighbor({ x: -569, z: -745, base: 103.4, H: 65.5, top: 61 });                          // Menkaure
+
   // ---------- rặng cọ phía thung lũng sông Nile (phía đông) ----------
   {
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7a6248, roughness: 1 });
@@ -280,7 +312,7 @@ function init(root) {
   // ---------- các cảnh ----------
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const scenes = [
-    { t: V(0, 50, 0), d: 620, az: 0.62, el: 0.11, pin: V(0, TOP, 0) },               // 0 toàn cảnh
+    { t: V(-150, 50, -200), d: 980, az: 0.72, el: 0.1, pin: V(0, TOP, 0) },               // 0 toàn cảnh
     { t: V(0, 58, 0), d: 640, az: 0.5, el: 0.1, casing: 1, pin: V(0, 120, 30) },        // 1 đá bọc
     { t: V(9, 3.2, B - 1), d: 24, az: 0.95, el: 0.14, pin: V(10, 1.75, B + 2.2) },        // 2 lõi đá
     { t: V(0, 32, 27), d: 128, az: 0.16, el: 0.05, cut: 1, pin: V(0, 36, 24) },         // 3 Đại hành lang
