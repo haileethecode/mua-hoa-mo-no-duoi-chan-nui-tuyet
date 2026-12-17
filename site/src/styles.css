@@ -1022,7 +1022,7 @@ body.page-light .hdr__tel { border-color: rgba(23, 25, 21, .25); }
 .bx { --bx-bg: #eef0ee; height: 100svh; padding: calc(var(--hdr) + 14px) var(--gutter) 18px; }
 .bx-board { height: 100%; max-width: 1480px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr); gap: 14px; padding: 14px; background: #faf9f6; border-radius: 22px; box-shadow: 0 1px 0 rgba(23, 25, 21, .06), 0 30px 60px -30px rgba(23, 25, 21, .25); }
 .bx-view { position: relative; border-radius: 14px; overflow: hidden; background: linear-gradient(#bcd3e2 0%, #dfe8ec 40%, #eef0ee 58%); }
-.bx-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.bx-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
 .bx.is-drag canvas { cursor: grabbing; }
 .bx-pin { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .4s; }
 .bx-pin.is-on { opacity: 1; }
@@ -1117,7 +1117,7 @@ body.page-cine {
 body.page-cine::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .06; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 body.page-cine .bx-board { background: rgba(10, 26, 18, .45); border: 1px solid var(--line); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .04); backdrop-filter: blur(6px); }
-body.page-cine .bx-view { background: #0b2219; box-shadow: inset 0 0 0 1px rgba(170, 230, 190, .1); }
+body.page-cine .bx-view { background: #a7c6dc url(../media/boc-tach/khufu-poster.webp) center / cover no-repeat; box-shadow: inset 0 0 0 1px rgba(170, 230, 190, .1); }
 body.page-cine .bx-view::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(3, 10, 6, .55) 100%); }
 body.page-cine .bx-card { background: rgba(12, 30, 21, .66); border-color: var(--line); backdrop-filter: blur(10px); }
 body.page-cine .bx-layers button:hover { background: rgba(127, 213, 143, .08); }

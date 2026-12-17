@@ -17,34 +17,35 @@ function init(root) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor(0x000000, 0);
 
-  const HORIZON = new THREE.Color('#e0b27a'), SKY_TOP = new THREE.Color('#0f3426'), SKY_MID = new THREE.Color('#4f826a');
+  const HORIZON = new THREE.Color('#e4e3dc'), SKY_TOP = new THREE.Color('#5d8fbd'), SKY_MID = new THREE.Color('#a7c6dc');
   const BG = HORIZON;
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(BG, 700, 3400);
+  scene.fog = new THREE.Fog(BG, 1300, 5200);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.3, 6000);
 
-  // ---------- ánh sáng: nắng sa mạc buổi chiều ----------
+  // ---------- ánh sáng: nắng ban ngày rọi xiên từ đông nam; mặt bắc khuất nắng, mát hơn ----------
   // bầu trời: vòm lớn tô chuyển màu theo độ cao, chân trời luôn khớp màu sương
   {
     const sky = new THREE.Mesh(new THREE.SphereGeometry(5200, 32, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: { top: { value: SKY_TOP }, mid: { value: SKY_MID }, hor: { value: HORIZON } },
-      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; varying vec3 vP; void main(){ float h = max(vP.y, 0.0); vec3 c = mix(hor, mid, smoothstep(0.0, 0.09, h)); c = mix(c, top, smoothstep(0.07, 0.42, h)); gl_FragColor = vec4(c, 1.0); }',
+      vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; varying vec3 vP; void main(){ float h = max(normalize(vP).y, 0.0); vec3 c = mix(hor, mid, smoothstep(0.0, 0.12, h)); c = mix(c, top, smoothstep(0.1, 0.55, h)); gl_FragColor = vec4(c, 1.0); }',
     }));
-    sky.renderOrder = -1; scene.add(sky);
+    sky.renderOrder = -1; scene.add(sky); var skyDome = sky;
   }
-  scene.add(new THREE.HemisphereLight(0x9fc4b4, 0x6e5034, 0.95));
-  const sun = new THREE.DirectionalLight(0xffc48a, 3.6);
-  sun.position.set(430, 165, 250);
+  scene.add(new THREE.HemisphereLight(0xcfe0ee, 0xc4a070, 1.05));
+  const sun = new THREE.DirectionalLight(0xfff0dc, 3.3);
+  sun.position.set(520, 400, -210);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -240, right: 240, top: 240, bottom: -240, near: 50, far: 1200 });
+  const big = Math.min(screen.width, screen.height) > 700;
+  sun.shadow.mapSize.set(big ? 4096 : 2048, big ? 4096 : 2048);
+  Object.assign(sun.shadow.camera, { left: -420, right: 420, top: 420, bottom: -420, near: 50, far: 1600 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
   scene.add(sun);
 
@@ -101,7 +102,7 @@ function init(root) {
   const treadTex = noiseTex('#cdb994', ['#8a7553', '#efe3c8', '#a99272'], 16000);
   const stoneTop = new THREE.MeshStandardMaterial({ map: treadTex, roughness: 1 });
   const cutTex = noiseTex('#c8b28a', ['#8b7452', '#e8dcc2', '#6f5d42'], 20000, 512, 3);
-  const stoneCut = new THREE.MeshStandardMaterial({ map: row.map, bumpMap: row.bump, bumpScale: 1.4, color: 0xf3ead8, roughness: 0.96 });
+  const stoneCut = new THREE.MeshStandardMaterial({ map: row.map, bumpMap: row.bump, bumpScale: 0.4, color: 0xfff4e2, roughness: 0.9, emissive: 0x2a2116, emissiveIntensity: 0.35 });
   const graniteTex = granite();
 
   // ---------- thân tháp: từng lớp bậc, chia hai nửa tây/đông ----------
@@ -161,14 +162,27 @@ function init(root) {
 
   // ---------- nền cát, đá vụn quanh chân tháp ----------
   const sandTex = noiseTex('#dcc8a2', ['#b49a70', '#f2e6cc', '#c9b086'], 26000, 512, 2);
-  sandTex.repeat.set(260, 260);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), new THREE.MeshStandardMaterial({ map: sandTex, roughness: 1 }));
-  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  sandTex.repeat.set(170, 170);
+  const ground = (() => {
+    const g = new THREE.PlaneGeometry(8000, 8000, 220, 220); g.rotateX(-Math.PI / 2);
+    const a = g.attributes.position, col = [];
+    const n2 = (x, z) => Math.sin(x * 0.0021 + 1.3) * Math.cos(z * 0.0017 - 0.4) + 0.6 * Math.sin((x + z) * 0.0043) + 0.35 * Math.cos(x * 0.0091 - z * 0.0063);
+    for (let i = 0; i < a.count; i++) {
+      const x = a.getX(i), z = a.getZ(i), r = Math.hypot(x, z);
+      const far = THREE.MathUtils.smoothstep(r, 1000, 2200);           // quanh ba tháp: phẳng; ra xa: đồi cát
+      a.setY(i, n2(x, z) * 9 * far - 0.02);
+      const v = 0.9 + 0.1 * Math.sin(x * 0.013 + Math.cos(z * 0.011) * 2) + 0.05 * n2(x * 3, z * 3);
+      col.push(v, v * 0.985, v * 0.96);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: sandTex, vertexColors: true, roughness: 1 }));
+    m.receiveShadow = true; scene.add(m); return m;
+  })();
   {
-    const n = 260, m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map: cutTex, roughness: 1 }), n);
+    const n = 110, m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map: cutTex, roughness: 1 }), n);
     const o = new THREE.Object3D();
     for (let i = 0; i < n; i++) {
-      const side = (rnd() * 4) | 0, t = (rnd() - 0.5) * 2 * (B + 4), out = B + 1 + rnd() * rnd() * 18;
+      const side = (rnd() * 4) | 0, t = (rnd() - 0.5) * 2 * (B + 4), out = B + 0.8 + rnd() * rnd() * rnd() * 10;
       const p = [[t, out], [t, -out], [out, t], [-out, t]][side];
       const s = 0.4 + rnd() * 1.4;
       o.position.set(p[0], s * 0.35, p[1]); o.rotation.set(rnd() * 0.4, rnd() * 3, rnd() * 0.4); o.scale.set(s * (0.8 + rnd()), s * 0.7, s);
@@ -208,6 +222,26 @@ function init(root) {
   }
   neighbor({ x: -328, z: -345, base: 215.3, H: 143.5, top: 136.4, cap: 30 });   // Khafre
   neighbor({ x: -569, z: -745, base: 103.4, H: 65.5, top: 61 });                          // Menkaure
+  // ba tháp nhỏ của hoàng hậu, sát mặt đông Khufu (kích thước và độ đổ nát ước lượng)
+  neighbor({ x: 168, z: 42, base: 49, H: 30, top: 21 });
+  neighbor({ x: 168, z: -8, base: 47, H: 29, top: 19 });
+  neighbor({ x: 165, z: -58, base: 46, H: 29, top: 17 });
+  // mộ mastaba thấp, xếp thành dãy ở bãi mộ phía đông và phía tây (vị trí gần đúng)
+  {
+    const spots = [];
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 7; j++) spots.push([215 + i * 30 + (rnd() - 0.5) * 6, -150 + j * 40 + (rnd() - 0.5) * 8]);
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 9; j++) spots.push([-160 - i * 32 + (rnd() - 0.5) * 6, -80 + j * 36 + (rnd() - 0.5) * 8]);
+    const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map: cutTex, color: 0xe9dcc2, roughness: 1 }), spots.length);
+    const o = new THREE.Object3D();
+    spots.forEach(([x, z], i) => {
+      if (rnd() < 0.12) { o.scale.set(0.001, 0.001, 0.001); } else {
+        const w = 9 + rnd() * 6, l = 18 + rnd() * 12, h = 2.5 + rnd() * 3.5;
+        o.scale.set(w, h, l); o.position.set(x, h / 2 - 0.3, z); o.rotation.set(0, (rnd() - 0.5) * 0.03, 0);
+      }
+      o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+    });
+    m.castShadow = m.receiveShadow = true; scene.add(m);
+  }
 
   // ---------- rặng cọ phía thung lũng sông Nile (phía đông) ----------
   {
@@ -234,7 +268,7 @@ function init(root) {
       g.position.set(x, 0, z); g.rotation.y = rnd() * 6; scene.add(g);
     };
     for (let i = 0; i < 70; i++) palm(330 + rnd() * 160, -380 + rnd() * 900, 9 + rnd() * 9);
-    for (let i = 0; i < 26; i++) palm(260 + rnd() * 50, 170 + rnd() * 260, 8 + rnd() * 7);
+    // (bỏ cụm cọ gần tháp: ở tiền cảnh trông như đồ chơi; giữ rặng cọ xa phía thung lũng sông Nile)
   }
 
   // ---------- người đứng cạnh chân tháp (cao 1,7 m) để thấy tỉ lệ ----------
@@ -252,6 +286,14 @@ function init(root) {
   }
   person.position.set(10, 0, B + 2.2); person.rotation.y = 0.5; scene.add(person);
 
+  // viền mặt cắt
+  {
+    const tz = halfW(TOP);
+    const pts = [V0(0.08, 0.05, B), V0(0.08, TOP, tz), V0(0.08, TOP, -tz), V0(0.08, 0.05, -B)];
+    function V0(x, y, z) { return new THREE.Vector3(x, y, z); }
+    const edge = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x5a4630 }));
+    edge.userData.cutOnly = true; scene.add(edge); var cutEdge = edge;
+  }
   // ---------- bên trong: hốc rỗng nhìn qua mặt cắt ----------
   const inside = new THREE.Group(); inside.visible = false; scene.add(inside);
   const hollowMat = (map, color) => new THREE.MeshBasicMaterial({ map, color, side: THREE.BackSide, depthTest: false, vertexColors: true });
@@ -323,19 +365,24 @@ function init(root) {
   // ---------- các cảnh ----------
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const scenes = [
-    { t: V(-150, 50, -200), d: 980, az: 0.72, el: 0.1, pin: V(0, TOP, 0) },               // 0 toàn cảnh
-    { t: V(0, 58, 0), d: 640, az: 0.5, el: 0.1, casing: 1, pin: V(0, 120, 30) },        // 1 đá bọc
+    { t: V(-10, 52, -10), d: 860, fit: [345, 0.66, 150], az: 0.78, el: 0.17, pin: V(0, TOP, 0) },              // 0 toàn cảnh, góc 3/4
+    { t: V(-10, 52, -10), d: 860, fit: [345, 0.66, 150], az: 0.78, el: 0.17, casing: 1, pin: V(0, 120, 30) },  // 1 đá bọc: cùng góc máy
     { t: V(9, 3.2, B - 1), d: 24, az: 0.95, el: 0.14, pin: V(10, 1.75, B + 2.2) },        // 2 lõi đá
-    { t: V(0, 32, 27), d: 128, az: 0.16, el: 0.05, cut: 1, pin: V(0, 36, 24) },         // 3 Đại hành lang
-    { t: V(0, 46.5, 0.5), d: 46, az: 0.18, el: 0.03, cut: 1, pin: V(0, KC.y0 + KC.h, -0.4) }, // 4 Phòng Vua
-    { t: V(0, (KC.y0 + relTop) / 2 + 3, 0), d: 66, az: 0.18, el: 0.03, cut: 1, pin: V(0, relTop - 2, -0.4) }, // 5 khoang giảm tải
+    { t: V(0, 56, 12), d: 430, fit: [330, 0.92, 150], az: 0.78, el: 0.17, cut: 1, pin: V(0, 36, 24) },          // 3 Đại hành lang: cùng hướng máy
+    { t: V(0, 58, 5), d: 400, fit: [330, 1.0, 150], az: 0.78, el: 0.17, cut: 1, pin: V(0, KC.y0 + KC.h, -0.4) },  // 4 Phòng Vua: cùng hướng máy
+    { t: V(0, 62, 0), d: 380, fit: [330, 1.0, 150], az: 0.78, el: 0.17, cut: 1, pin: V(0, relTop - 2, -0.4) },    // 5 khoang giảm tải: cùng hướng máy
     { t: V(0, 64, 0), pos: V(70, 1.7, 300) },                                          // 6 đứng trước nó
   ];
   const cur = { t: scenes[0].t.clone(), p: new THREE.Vector3() };
   const goal = { t: new THREE.Vector3(), p: new THREE.Vector3() };
   let state = 0, userAz = 0, userEl = 0, cutK = 0, casK = 0, auto = 0;
   const pin = root.querySelector('[data-bx-pin]');
-  const sph = (s, extraAz = 0, extraEl = 0) => s.pos ? s.pos.clone() : s.t.clone().add(V(Math.cos(s.el + extraEl) * Math.cos(s.az + extraAz), Math.sin(s.el + extraEl), Math.cos(s.el + extraEl) * Math.sin(s.az + extraAz)).multiplyScalar(s.d));
+  const fitD = s => {
+    if (!s.fit) return s.d;
+    const [W, frac, Hh] = s.fit, v = THREE.MathUtils.degToRad(camera.fov) / 2, hz = Math.atan(Math.tan(v) * camera.aspect);
+    return Math.max((W / frac) / (2 * Math.tan(hz)), (Hh / 0.78) / (2 * Math.tan(v)));
+  };
+  const sph = (s, extraAz = 0, extraEl = 0) => s.pos ? s.pos.clone() : s.t.clone().add(V(Math.cos(s.el + extraEl) * Math.cos(s.az + extraAz), Math.sin(s.el + extraEl), Math.cos(s.el + extraEl) * Math.sin(s.az + extraAz)).multiplyScalar(fitD(s)));
   cur.p.copy(sph(scenes[0]));
 
   function go(n) { state = n; userAz = 0; userEl = 0; auto = 0; if (reduce) snap(); }
@@ -347,7 +394,7 @@ function init(root) {
   canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, az: userAz, el: userEl }; canvas.setPointerCapture(e.pointerId); root.classList.add('is-drag'); });
   canvas.addEventListener('pointermove', e => {
     if (!drag) return;
-    const s = scenes[state]; const lim = s.cut ? 0.9 : Math.PI;
+    const s = scenes[state]; const lim = s.cut ? 0.7 : Math.PI;
     userAz = Math.max(-lim, Math.min(lim, drag.az + (e.clientX - drag.x) * 0.006));
     userEl = Math.max(-(s.el || 0) + 0.005, Math.min(0.6, drag.el + (e.clientY - drag.y) * 0.003));
   });
@@ -359,6 +406,7 @@ function init(root) {
     renderer.setSize(w, h, false); camera.aspect = w / h;
     camera.fov = w / h < 0.8 ? 44 : 30; // điện thoại: góc rộng hơn
     camera.updateProjectionMatrix();
+    if (reduce) snap();
   }
   new ResizeObserver(resize).observe(canvas); resize();
 
@@ -373,19 +421,20 @@ function init(root) {
     if (s.pos && (userAz || userEl)) goal.p.copy(s.t).add(tmp.copy(s.pos).sub(s.t).applyAxisAngle(V(0, 1, 0), -userAz));
     cur.t.lerp(goal.t, k); cur.p.lerp(goal.p, k);
     camera.position.copy(cur.p); camera.lookAt(cur.t);
+    skyDome.position.copy(camera.position); // bầu trời đi theo máy, không méo
     // nhấc nửa đông, hiện lớp đá bọc
     cutK += ((s.cut ? 1 : 0) - cutK) * (reduce ? 1 : 1 - Math.exp(-dt * 3));
     casK += ((s.casing ? 1 : 0) - casK) * (reduce ? 1 : 1 - Math.exp(-dt * 2.4));
     eastMesh.visible = cutK < 0.995;
     eastMats.forEach(m => { const op = 1 - cutK; m.transparent = op < 0.999; m.opacity = op; m.depthWrite = op > 0.6; });
     eastMesh.castShadow = cutK < 0.5;
-    inside.visible = cutK > 0.5;
+    inside.visible = cutK > 0.5; cutEdge.visible = cutK > 0.5;
     casing.visible = casK > 0.01; casingMat.opacity = casK; casingMat.depthWrite = casK > 0.9;
     person.visible = state === 2 || state === 6 || state === 0;
     // nhãn chỉ vào lớp đang xem
     if (s.pin && pin) {
       tmp.copy(s.pin).project(camera);
-      const on = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1 && cur.p.distanceTo(goal.p) < s.d * 0.15 + 4;
+      const on = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1 && cur.p.distanceTo(goal.p) < fitD(s) * 0.15 + 4;
       pin.style.transform = `translate(${((tmp.x + 1) / 2 * canvas.clientWidth).toFixed(1)}px, ${((1 - tmp.y) / 2 * canvas.clientHeight).toFixed(1)}px)`;
       pin.classList.toggle('is-on', on);
     } else if (pin) pin.classList.remove('is-on');
