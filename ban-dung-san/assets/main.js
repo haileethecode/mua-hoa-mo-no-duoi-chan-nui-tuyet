@@ -141,6 +141,19 @@
   }
 
   /* ---- bóc tách di sản: chọn lớp, mô hình 3D chuyển cảnh (boc-tach-3d.js nghe sự kiện bx:go) ---- */
+  // hai giao diện cho trang bóc tách: Tối (xanh lá hoà đen) và Sáng (giấy ngà, quầng xanh nhạt); nhớ lựa chọn
+  const themeBtns = document.querySelectorAll('[data-theme]');
+  if (themeBtns.length) {
+    const setTheme = t => {
+      document.body.classList.toggle('page-cine', t !== 'sang');
+      document.body.classList.toggle('page-light', t === 'sang');
+      themeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === t)));
+      try { localStorage.setItem('bx-theme', t); } catch (e) {}
+    };
+    let saved = null; try { saved = localStorage.getItem('bx-theme'); } catch (e) {}
+    if (saved === 'sang') setTheme('sang');
+    themeBtns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
+  }
   const bx = $('[data-bx]');
   if (bx) {
     const panes = $$('[data-pane]', bx), btns = $$('[data-go]', bx), max = 6;
