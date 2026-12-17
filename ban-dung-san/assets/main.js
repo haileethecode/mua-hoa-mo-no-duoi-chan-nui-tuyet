@@ -140,6 +140,36 @@
     }
   }
 
+  /* ---- bóc tách di sản: cuộn tới lớp nào, tách lớp đó ra (chạy cả khi bật giảm chuyển động, chỉ không có chuyển cảnh) ---- */
+  const bt = $('[data-bt]');
+  if (bt) {
+    const stage = $('[data-bt-stage]', bt), cards = $$('[data-bt-card]', bt), planes = $$('[data-plane]', bt);
+    const total = planes.length, nEl = $('[data-bt-n]', bt), bar = $('[data-bt-bar]', bt), tgl = $('[data-bt-toggle]', bt);
+    let manual = null; // null: theo cuộn; true/false: người xem bấm nút
+    const setOpen = on => { stage.classList.toggle('is-open', on); tgl.setAttribute('aria-pressed', on); };
+    const setActive = n => {
+      stage.dataset.active = Math.min(n, total);
+      planes.forEach(p => p.classList.toggle('is-on', +p.dataset.plane === n));
+      cards.forEach(c => c.classList.toggle('is-on', +c.dataset.btCard === n));
+      const k = Math.min(n, total); nEl.textContent = k; bar.style.width = (k / total * 100) + '%';
+      if (manual === null) setOpen(n > 0 && n <= total);
+    };
+    const pick = () => {
+      const mid = innerHeight * 0.55; let n = 0;
+      cards.forEach(c => { const r = c.getBoundingClientRect(); if (r.top < mid) n = +c.dataset.btCard; });
+      if (n !== last) { last = n; setActive(n); }
+    };
+    let last = -1;
+    addEventListener('scroll', pick, { passive: true }); addEventListener('resize', pick); pick();
+    tgl.addEventListener('click', () => { manual = !stage.classList.contains('is-open'); setOpen(manual); });
+    $$('[data-goto]', bt).forEach(b => b.addEventListener('click', () => {
+      const c = $(`#lop-${b.dataset.goto}`); if (!c) return;
+      manual = null; setOpen(true);
+      const y = c.getBoundingClientRect().top + scrollY - innerHeight * 0.3;
+      window.__lenis ? window.__lenis.scrollTo(y) : scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+    }));
+  }
+
   /* ---- bản đồ: rê vào châu lục thì sáng các chấm ---- */
   $$('.world__col').forEach(col => {
     const dots = $$(`.world__dot[data-c="${col.dataset.c}"]`);
@@ -299,7 +329,7 @@
     root.classList.add('js-motion');
 
     if (window.Lenis && matchMedia('(pointer: fine)').matches) {
-      lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 0.95 });
+      lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 0.95 }); window.__lenis = lenis;
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
     }
