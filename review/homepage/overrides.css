@@ -1,0 +1,58 @@
+/* Hai bảng màu dùng chung, giữ chữ trên ảnh trắng. */
+body.page-light:not(.page-bx) { --paper:#e9f0e4; --paper-2:#f8fbf6; --paper-3:#dde8d6; --line:#cbd8c7; --ink:#17241a; --ink-2:#364d3a; --ink-3:#4b654f; --lime:#e1eedc; }
+body.page-light:not(.page-bx) .hdr, body.page-light:not(.page-bx) .hdr.is-solid { background:#edf4e9; }
+.site-theme { display:inline-flex; flex:none; align-items:center; gap:2px; padding:2px; border:1px solid #728475; border-radius:999px; background:#102b1d; }
+.site-theme button { min-height:40px; min-width:43px; padding:0 8px; border:0; border-radius:999px; color:#fff; background:transparent; font:600 13px var(--sans); cursor:pointer; }
+.site-theme button[aria-pressed="true"] { background:#e9f0e4; color:#163421; }
+.site-theme button:focus-visible { outline:2px solid #9ed87d; outline-offset:2px; }
+@media (max-width:899px) { .hdr__in:has(.site-theme) { gap:8px; } .site-theme { margin-left:auto; } .hdr__in .site-theme + .hdr__menu { margin-left:0; flex-shrink:0; } }
+.hero--show .hero__cta .btn, .hero--show .finder__go { --bg:#16452d; --fg:#fff; color:#fff; background:#16452d; border:1px solid #c0deb9; box-shadow:0 3px 15px #071d1460; }
+.hero--show .hero__cta .btn:hover, .hero--show .finder__go:hover { background:#21593b; }
+.hero--show .show__tab { color:#fff; background:#142b21ed; padding:8px 9px 4px; border-radius:7px; }
+.hero--show .show__tabs { gap:clamp(5px,1.1vw,14px); }
+.hero--show .show__tab[aria-selected="true"] { background:#214d35; }
+.mega__story-label { position:relative; padding-inline-start:13px; }
+.mega__story-label::before { content:''; position:absolute; inset-inline-start:0; top:.55em; width:5px; height:5px; border-radius:50%; background:var(--green-2); }
+.hero.hero--show .show__img img { filter:none; will-change:auto; }
+.hero.hero--show .show__img.is-on img { will-change:transform; }
+.hero__brienz { position:absolute; inset:0; z-index:1; pointer-events:none; opacity:var(--brienz,0); background: url('../media/ho-brienz.webp') 50% 54% / cover no-repeat; }
+
+.hdr__in:has(.site-theme) { column-gap:clamp(8px,1.35vw,24px); }
+@media (prefers-reduced-motion:reduce) { .hero--show .show__img img { animation:none!important; } }
+
+.hero__brienz video {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 54%;}
+
+.world__pin { cursor:pointer; }
+.world__pin:hover .world__dot, .world__pin:focus-visible .world__dot { fill:#9fea95; stroke:#2b6c45; stroke-width:9px; }
+.world__place, .world__area { text-decoration:underline; text-decoration-color:currentColor; text-underline-offset:.25em; text-decoration-thickness:1px; }
+.world__place:hover, .world__area:hover { color:var(--green-2); }
+#sap-khoi-hanh { scroll-margin-top:calc(var(--hdr) + 16px); }
+
+.landmarks { padding-block:var(--sec); background:var(--paper); }
+.landmarks h2 { margin:0 0 1em; }
+.landmarks__card { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); overflow:hidden; border:1px solid var(--line); border-radius:var(--r-lg); background:var(--paper-2); align-items:center; }
+.landmarks__card img { display:block; width:100%; aspect-ratio:16 / 9; object-fit:cover; }
+.landmarks__card > div { padding:clamp(22px,4vw,52px); }
+.landmarks__card h3 { font:450 clamp(25px,3vw,40px)/1.12 var(--serif); margin:.28em 0; }
+.landmarks__card .link-more { display:inline-block; text-decoration:underline; text-underline-offset:.22em; }
+.landmarks__card:focus-visible { outline:2px solid var(--green-2); outline-offset:4px; }
+@media(max-width:680px) { .landmarks__card {grid-template-columns:1fr;} }
+
+.founder-stories { background:var(--paper-2); }
+.founder-article figure { margin:2rem 0; }
+.founder-article img { display:block; width:100%; height:auto; border-radius:var(--r); }
+.founder-article figcaption { margin-top:.55rem; font-size:.88rem; color:var(--ink-2); }
+
+/* Dải địa danh: xanh logo HAY TOUR, đồng nhất hai giao diện. */
+.hero--show .show__tabs { --haytour-lime:#7cd100; width:min(900px,calc(100% - 2 * var(--gutter))); }
+.hero--show .show__bar { height:3px; }
+.hero--show .show__bar::after { background:var(--haytour-lime); }
+.hero--show .show__tab:is(:hover,:focus-visible,[aria-selected="true"]) .show__bar { background:var(--haytour-lime); }
+.hero--show .show__tab[aria-selected="true"] .show__bar::after { background:#d4ffa0; }
+.hero--show .show__tab:focus-visible { outline:2px solid var(--haytour-lime); outline-offset:2px; }
+@media (max-width:899px) {
+ .hero--show .show__tabs { overflow-x:auto; align-items:stretch; scrollbar-width:thin; overscroll-behavior-x:contain; }
+ .hero--show .show__tab { flex:0 0 auto; min-width:78px; }
+ .hero--show .show__tab .show__name { white-space:nowrap; overflow:visible; }
+ .hero--show .show__pause { flex:none; }
+}
