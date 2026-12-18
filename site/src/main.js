@@ -474,24 +474,44 @@
       ScrollTrigger.create({ trigger: worries, start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: s => update(s.progress) });
     }
 
-    // thư ngỏ: từng chữ sáng dần theo cuộn
+    // thư ngỏ: từng chữ sáng dần theo cuộn, MỘT dòng chạy duy nhất cho cả lá thư
+    // (trước đây mỗi đoạn có tiến độ riêng nên đoạn sau sáng khi đoạn trước chưa xong, cụm nhấn trông sáng trước chữ thường)
+    const wordGroups = new Map();
     $$('[data-words]').forEach(p => {
-      // tách từng chữ nhưng giữ nguyên cụm nhấn (span.lt__accent) bên trong
       p.setAttribute('aria-label', p.textContent.replace(/\s+/g, ' ').trim());
       const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), nodes = [];
       while (walker.nextNode()) nodes.push(walker.currentNode);
       nodes.forEach(node => {
-        const frag = document.createDocumentFragment();
-        node.data.split(/(\s+)/).forEach(w => {
+        const frag = document.createDocumentFragment(), acc = !!node.parentElement.closest('.lt__accent');
+        const prevW = node.previousSibling && node.previousSibling.nodeType === 1 ? $$('.w', node.previousSibling).pop() : null;
+        node.data.split(/(\s+)/).forEach((w, k) => {
           if (!w.trim()) { frag.append(document.createTextNode(w)); return; }
-          const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w; sp.setAttribute('aria-hidden', 'true'); frag.append(sp);
+          // dấu câu dính liền sau cụm nhấn: gắn vào chữ trước để không rơi xuống dòng riêng
+          if (k === 0 && prevW && /^[.,;:!?…)»”]+$/.test(w)) { const pu = document.createElement('span'); pu.className = 'w-pu'; pu.textContent = w; prevW.append(pu); return; }
+          const sp = document.createElement('span'); sp.className = acc ? 'w w--acc' : 'w'; sp.textContent = w; sp.setAttribute('aria-hidden', 'true'); frag.append(sp);
         });
         node.replaceWith(frag);
       });
-      const spans = $$('.w', p);
-      const set = pr => spans.forEach((s, i) => { const v = clamp(pr * spans.length * 1.15 - i); s.style.opacity = (0.12 + 0.88 * v).toFixed(2); s.style.filter = v >= 1 ? '' : `blur(${((1 - v) * 6).toFixed(1)}px)`; });
+      p.style.setProperty('--w-ink', getComputedStyle(p).color);
+      const box = p.closest('.lt-c__col') || p;
+      if (!wordGroups.has(box)) wordGroups.set(box, []);
+      wordGroups.get(box).push(p);
+    });
+    wordGroups.forEach((ps, box) => {
+      const spans = ps.flatMap(p => $$('.w', p));
+      // tiến độ tính theo số ký tự để chữ dài, chữ ngắn đi cùng một nhịp
+      let sum = 0; const at = spans.map(s => { const a = sum; sum += s.textContent.length + 1; return a; });
+      const soft = 14; // "đuôi sáng dần" dài khoảng 14 ký tự
+      let last = -1;
+      const set = pr => {
+        const head = pr * (sum + soft);
+        if (Math.abs(head - last) < 0.3) return; last = head;
+        spans.forEach((s, i) => { const v = clamp((head - at[i]) / soft);
+          s.style.opacity = (0.16 + 0.84 * v).toFixed(3); s.classList.toggle('is-lit', v > 0.6); });
+      };
       set(0);
-      ScrollTrigger.create({ trigger: p, start: 'top 85%', end: 'bottom 55%', scrub: true, onUpdate: s => set(s.progress) });
+      const single = box === ps[0];
+      ScrollTrigger.create({ trigger: box, start: single ? 'top 85%' : 'top 72%', end: single ? 'bottom 55%' : 'bottom 62%', scrub: 0.35, onUpdate: s => set(s.progress) });
     });
 
     // tiêu đề mục: hiện một lần
