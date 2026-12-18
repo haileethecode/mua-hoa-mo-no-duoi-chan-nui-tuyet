@@ -1311,3 +1311,7 @@ html[data-theme="sang"] .menu .mmenu__in a.mmenu__all { color: #2a7d35; }
 /* Nhãn chương trình mẫu, không nhận đặt chỗ */
 .badge-mau { display: inline-block; font: 600 12px/1.2 var(--sans, sans-serif); letter-spacing: .04em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; background: #fff3c4; color: #4a3800; }
 .badge-mau--hero { margin: 0 0 14px; }
+
+/* Cảnh video (Hồ Brienz): poster hiện trước, video hiện khi đã chạy */
+.show__vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s var(--ease); pointer-events: none; }
+.show__vid.is-ready { opacity: 1; }

@@ -100,6 +100,16 @@
       // tải trước ảnh kế tiếp
       const nx = figs[(f + 1) % figs.length].querySelector('img'); if (nx && nx.loading === 'lazy') nx.loading = 'eager';
     };
+    // Cảnh có video: chỉ tải và chạy khi cảnh đang hiện; điện thoại lấy bản nhẹ; giảm chuyển động thì giữ poster.
+    const vids = figs.map(el => el.querySelector('video'));
+    const syncVid = () => vids.forEach((v, i) => {
+      if (!v) return;
+      const want = i === f && !reduce && !paused && !offscreen && !document.hidden && !show.classList.contains('is-dim');
+      if (want) {
+        if (!v.src) { v.src = matchMedia('(max-width: 899px)').matches ? v.dataset.mob : v.dataset.desk; v.addEventListener('playing', () => v.classList.add('is-ready'), { once: true }); }
+        if (v.paused && !v._p) { v._p = 1; v.play().catch(() => {}).finally(() => { v._p = 0; }); }
+      } else if (!v.paused) v.pause();
+    });
     const setPaused = v => {
       paused = v; show.classList.toggle('is-paused', v);
       figs.forEach(el => { const im = el.querySelector('img'); if (im) im.style.animationPlayState = v ? 'paused' : ''; });
@@ -115,6 +125,7 @@
         const [a, b] = span(f), bar = tabs.find(x => x.dataset.tab === tourOf(f));
         if (bar) bar.querySelector('.show__bar').style.setProperty('--p', Math.min(((f - a) * per + t) / ((b - a + 1) * per), 1).toFixed(4));
       }
+      syncVid();
       requestAnimationFrame(loop);
     };
     tabs.forEach((b, i) => {

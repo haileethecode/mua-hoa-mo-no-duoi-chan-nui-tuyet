@@ -347,7 +347,7 @@ function pageHome() {
 <div class="opening" data-opening>
 <section class="hero hero--home hero--show" data-hero data-show style="--per:${h.perImage}ms" aria-roledescription="trình chiếu" aria-label="Hành trình nổi bật">
   <div class="hero__media show__media" data-hero-media>
-    ${frames.map((f, i) => `<figure class="show__img show__img--${f.zoom}${i === 0 ? ' is-on' : ''}" data-f="${i}" data-tour="${f.tour}" data-href="${f.href}" data-cta="${esc(f.cta)}"${f.unsure && !PROD ? ` data-unsure="${esc(f.unsure)}"` : ''}>${img(f.img, { alt: f.alt, eager: i === 0, pos: f.pos })}</figure>`).join('\n    ')}
+    ${frames.map((f, i) => `<figure class="show__img show__img--${f.zoom}${i === 0 ? ' is-on' : ''}" data-f="${i}" data-tour="${f.tour}" data-href="${f.href}" data-cta="${esc(f.cta)}"${f.unsure && !PROD ? ` data-unsure="${esc(f.unsure)}"` : ''}>${img(f.img, { alt: f.alt, eager: i === 0, pos: f.pos })}${f.video ? `<video class="show__vid" muted playsinline loop preload="none" aria-hidden="true" data-desk="${f.video.desk}" data-mob="${f.video.mob}"></video>` : ''}</figure>`).join('\n    ')}
     <span class="hero__veil" aria-hidden="true"></span>
   </div>
   <div class="show__copies">
