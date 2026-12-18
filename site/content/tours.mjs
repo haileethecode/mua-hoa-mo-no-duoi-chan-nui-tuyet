@@ -69,6 +69,8 @@ export const tours = [
     from: 'Bay từ TP.HCM',
     price: '70.000.000 ₫', // theo chương trình mùa xuân 2026, đoàn 15 khách
     priceNote: 'Giá mùa xuân 2026, đoàn từ 15 khách. Mùa 2027 đang cập nhật.',
+    // Chương trình mẫu 2026: không nhận đặt chỗ, không gắn vào lịch mở bán (Dot, phiếu #3, 18/12).
+    sampleLabel: 'Mẫu 2026 · không nhận đặt chỗ',
     departures: [],
     difficult: true,
     // Mở đầu bằng nỗi lo — chỉ dùng cho điểm đến "khó". Câu trả lời lấy từ chương trình thật, phần còn lại CẦN ĐIỀU HÀNH XÁC NHẬN.

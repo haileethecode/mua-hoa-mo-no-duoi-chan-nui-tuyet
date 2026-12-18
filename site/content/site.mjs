@@ -20,8 +20,8 @@ export const site = {
 };
 
 export const nav = [
-  { href: '/#sap-khoi-hanh', label: 'Hành trình' },
-  { href: '/visa/trung-quoc/', label: 'Visa' },
+  { href: '/tour/', label: 'Hành trình' },
+  { href: '/visa/', label: 'Visa' },
   { href: '/cau-chuyen/', label: 'Câu chuyện' },
   { href: '/doi-ngu/', label: 'Đội ngũ' },
   { href: '#lien-he', label: 'Liên hệ' },

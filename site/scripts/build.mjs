@@ -13,22 +13,30 @@ import { execFileSync } from 'node:child_process';
 
 import { site, nav } from '../content/site.mjs';
 import { home } from '../content/home.mjs';
-import { tours, moreTrips } from '../content/tours.mjs';
+import { tours as allTours, moreTrips } from '../content/tours.mjs';
 import { stories as draftStories } from '../content/stories.mjs';
 import { sampleStories } from '../content/stories-mau.mjs';
 // 2 bài mẫu từ web cũ đứng đầu; các bài viết tạm (bố cục) để sau.
-const stories = [...sampleStories, ...draftStories];
+const allStories = [...sampleStories, ...draftStories];
 import { visas as visaList } from '../content/visa.mjs';
 import { visaY } from '../content/visa-y.mjs';
-const visas = [...visaList, visaY];
+const allVisas = [...visaList, visaY];
 import { team } from '../content/team.mjs';
-import { episodes, nextEpisodes } from '../content/boc-tach.mjs';
+import { episodes as allEpisodes, nextEpisodes } from '../content/boc-tach.mjs';
+import { duyet } from '../content/duyet.mjs';
 import { rows, info, cardImg, demoPage, snapshotDate, SHEET_ID, SHEET_TAB, intro as tourIntro, rare as rareTours } from '../content/lich.mjs';
 const land = JSON.parse(readFileSync(new URL('../art/land.json', import.meta.url), 'utf8'));
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const PROD = process.env.HAYTOUR_ENV === 'production';
+// Production chỉ gồm trang có trong content/duyet.mjs; demo hiện tất cả.
+const onlyOk = (list, group) => PROD ? list.filter(x => duyet[group].includes(x.slug)) : list;
+const tours = onlyOk(allTours, 'tour');
+const stories = onlyOk(allStories, 'story');
+const visas = onlyOk(allVisas, 'visa');
+const episodes = onlyOk(allEpisodes, 'bocTach');
+const visaHref = c => { const v = visas.find(x => x.country === c); return v ? `/visa/${v.slug}/` : null; };
 const PIXEL = process.env.HAYTOUR_PIXEL === 'on';
 const FORM_ENDPOINT = process.env.HAYTOUR_FORM_ENDPOINT || '';
 const BUILD = Date.now().toString(36);
@@ -224,7 +232,7 @@ function storyCard(s, big = false, lead = big) {
   const t = s.sample ? '' : tam();
   return `<a class="story${big ? ' story--big' : ''}" href="/cau-chuyen/${s.slug}/">
     <div class="story__media">${img(big ? s.img : s.thumb, { alt: '', sizes: big ? '(min-width: 900px) 60vw, 100vw' : '(min-width: 900px) 30vw, 100vw' })}</div>
-    <div class="story__txt"><span class="kicker">${esc(s.kind)}</span><h3 class="story__t"${t}>${esc(s.title)}</h3>${lead ? `<p class="story__lead"${tam()}>${esc(s.lead)}</p>` : ''}<span class="story__meta">${viDate(s.date)} · ${s.read} phút đọc</span></div>
+    <div class="story__txt"><span class="kicker">${esc(s.kind)}</span><h3 class="story__t"${t}>${esc(s.title)}</h3>${lead && s.lead ? `<p class="story__lead"${tam()}>${esc(s.lead)}</p>` : ''}<span class="story__meta">${viDate(s.date)} · ${s.read} phút đọc</span></div>
   </a>`;
 }
 
@@ -245,7 +253,7 @@ function megaTours() {
   const seen = new Map();
   for (const [name, , , , , show, code] of rows) {
     if (show !== 'Có') continue;
-    const local = tours.find(t => t.slug === (demoPage[name] || code));
+    const local = tours.find(t => t.slug === (demoPage[name] || code) && !t.sampleLabel);
     const clean = name.replace(/ dịp (Tết|Noel)| Tết/, '').replace(/:.*$/, '').trim();
     const key = clean;
     if (!seen.has(key)) seen.set(key, { name: clean, href: local ? `/tour/${local.slug}/` : '/#sap-khoi-hanh', local: !!local });
@@ -270,7 +278,7 @@ function megaNav() {
   const items = [
     { id: 'hanh-trinh', label: 'Hành trình', href: '/tour/', all: 'Xem tất cả hành trình', panel: `
       <div class="mega__cols mega__cols--4">${megaTours().map(g => `<div class="mega__col"><p class="mega__h">${g.label}</p>${g.items.map(t => link(t.href, t.name + (t.local && !PROD ? ' •' : ''))).join('')}</div>`).join('')}</div>
-      <a class="mega__card" href="/tour/pakistan-cung-duong-mua-xuan/">${img('canh-pakistan-hunza-thu', { alt: '', sizes: '320px' })}<span><small>Nổi bật mùa xuân</small>Pakistan, mùa hoa mơ nở dưới chân núi tuyết</span></a>
+      <a class="mega__card" href="${tours.some(t => t.slug === 'pakistan-cung-duong-mua-xuan') ? '/tour/pakistan-cung-duong-mua-xuan/' : '/#sap-khoi-hanh'}">${img('canh-pakistan-hunza-thu', { alt: '', sizes: '320px' })}<span><small>Nổi bật mùa xuân</small>Pakistan, mùa hoa mơ nở dưới chân núi tuyết</span></a>
       ${demoOnly}` },
     { id: 'lich', label: 'Lịch khởi hành', href: '/#sap-khoi-hanh', all: 'Xem toàn bộ lịch', panel: `
       <div class="mega__list">${ups.map(u => `<a class="mega__dep" href="${u.href === '#lien-he' ? '/#sap-khoi-hanh' : u.href}"><b>${u.dates[0]}</b><span>${esc(u.name)}</span><em>${u.price ? 'từ ' + u.price : (u.status === 'Đã đủ đoàn' ? 'Đã đủ đoàn' : 'Liên hệ')}</em></a>`).join('')}</div>
@@ -279,7 +287,7 @@ function megaNav() {
       <div class="mega__stories">${stories.slice(0, 4).map(s => `<a class="mega__story" href="/cau-chuyen/${s.slug}/">${img(s.thumb || s.img, { alt: '', sizes: '240px' })}<span>${esc(s.title)}</span></a>`).join('')}</div>
       <div class="mega__side"><p class="mega__h">Chuyên mục</p>${link('/cau-chuyen/', 'Nhật ký hành trình')}${link('/cau-chuyen/', 'Cẩm nang trước khi đi')}${link('/#danh-gia', 'Khách nói gì')}${link('/cau-chuyen/', 'Xem tất cả câu chuyện →')}</div>` },
     { id: 'visa', label: 'Visa', href: '/visa/', all: 'Xem tất cả visa', panel: `
-      <div class="mega__cols mega__cols--4">${VISA_GROUPS.map(([g, cs]) => `<div class="mega__col"><p class="mega__h">${g}</p>${cs.map(c => c === 'Trung Quốc' ? link('/visa/trung-quoc/', c + (PROD ? '' : ' •')) : c === 'Ý' ? link('/visa/y/', c + (PROD ? '' : ' •')) : link('/#lien-he', c)).join('')}</div>`).join('')}</div>
+      <div class="mega__cols mega__cols--4">${VISA_GROUPS.map(([g, cs]) => `<div class="mega__col"><p class="mega__h">${g}</p>${cs.map(c => visaHref(c) ? link(visaHref(c), c + (PROD ? '' : ' •')) : link('/#lien-he', c)).join('')}</div>`).join('')}</div>
       <div class="mega__side"><p class="mega__h">Cần visa gấp?</p><p class="mega__fine">Chụp hộ chiếu gửi qua Zalo, nhân viên soát hồ sơ giúp.</p>${link(site.zalo, 'Nhắn Zalo cho phòng visa →', ' target="_blank" rel="noopener"')}</div>
       ${PROD ? '' : '<p class="mega__note">Demo: Visa Trung Quốc và Ý có trang mẫu; danh sách nước lấy theo web cũ của chị.</p>'}` },
     { id: 've', label: 'Về Hay Tour', href: '/doi-ngu/', all: 'Đội ngũ HAY TOUR', panel: `
@@ -312,7 +320,7 @@ function upcoming(max) {
     const e = seen.get(key); e.dates.push(from.slice(0, 5)); if (price) e.prices.push(+price.replace(/\./g, ''));
   }
   return [...seen.values()].slice(0, max).map(e => {
-    const local = tours.find(t => t.slug === (demoPage[e.name] || e.code));
+    const local = tours.find(t => t.slug === (demoPage[e.name] || e.code) && !t.sampleLabel);
     const imgName = cardImg[e.code] || cardImg[e.name] || null;
     const min = e.prices.length ? Math.min(...e.prices) : 0;
     return { ...e, info: info[e.code] || ['', ''], href: local ? `/tour/${local.slug}/` : '#lien-he', local, img: imgName, price: min ? min.toLocaleString('vi-VN') + 'đ' : '' };
@@ -374,7 +382,7 @@ function pageHome() {
       ${L.paras.map(p => `<p data-words${L.approved ? '' : tam()}>${accent(p)}</p>`).join('')}
       ${L.tagline ? `<p class="lt__tagline" data-words>${accent(L.tagline)}</p>` : ''}
       <p class="lt__sign"><span class="letter__role">${esc(L.role)}</span><span class="sig">${esc(L.sign)}</span></p>
-      <p class="slot-note slot-note--inline" data-slot>Thư ngỏ bản đã duyệt (phiếu #3). Chờ ảnh chân dung anh Trường. <a href="/thu-ngo-mau/">Xem lại 4 mẫu →</a></p>
+      ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Thư ngỏ bản đã duyệt (phiếu #3). Chờ ảnh chân dung anh Trường. <a href="/thu-ngo-mau/">Xem lại 4 mẫu →</a></p>'}
     </div>
   </div>
 </section>
@@ -509,6 +517,7 @@ function pageTour(t) {
   <div class="hero__media" data-hero-media>${img(t.hero, { alt: t.hero.startsWith('tam/') ? 'Chỗ đặt ảnh/video nền thật' : `Đoàn khách Hay Tour, hành trình ${t.name}`, eager: true, pos: '50% 45%' })}<span class="hero__veil" aria-hidden="true"></span></div>
   <div class="hero__copy hero__copy--left">
     <p class="eyebrow">${esc(t.region)} · ${esc(t.days)}</p>
+    ${t.sampleLabel ? `<p class="badge-mau badge-mau--hero">${esc(t.sampleLabel)}</p>` : ''}
     ${heroLines(t.titleLines)}
     <p class="hero__sub"${tam()}>${esc(t.sub)}</p>
   </div>
@@ -516,7 +525,7 @@ function pageTour(t) {
     <div><dt>Thời gian</dt><dd>${esc(t.days)}</dd></div>
     <div><dt>Khởi hành</dt><dd>${esc(t.from)}</dd></div>
     <div><dt>Hành trình</dt><dd>${esc(t.route)}</dd></div>
-    <div><dt>Giá</dt><dd>${t.price ? `từ ${esc(t.price)}` : 'Liên hệ'}</dd></div>
+    <div><dt>Giá</dt><dd>${t.sampleLabel && t.price ? `${esc(t.price)} (giá mẫu, không áp dụng)` : t.price ? `từ ${esc(t.price)}` : 'Liên hệ'}</dd></div>
   </dl>
 </section>
 
@@ -658,7 +667,7 @@ function pageTourIndex() {
   const list = order.map(s => tours.find(t => t.slug === s)).filter(Boolean);
   const card = t => `<a class="story" href="/tour/${t.slug}/">
     <div class="story__media">${img(t.card || t.hero, { alt: '', sizes: '(min-width: 900px) 45vw, 100vw' })}</div>
-    <div class="story__txt"><span class="kicker">${esc(t.region)} · ${esc(t.days)}</span><h3 class="story__t">${esc(t.name)}</h3><p class="story__lead">${esc(t.route)}</p><span class="story__meta">${t.price ? 'Từ ' + esc(t.price) : 'Giá: liên hệ'}</span></div>
+    <div class="story__txt"><span class="kicker">${esc(t.region)} · ${esc(t.days)}</span><h3 class="story__t">${esc(t.name)}</h3><p class="story__lead">${esc(t.route)}</p><span class="story__meta">${t.sampleLabel ? `<b class="badge-mau">${esc(t.sampleLabel)}</b>` : (t.price ? 'Từ ' + esc(t.price) : 'Giá: liên hệ')}</span></div>
   </a>`;
   const body = `
 <section class="mast wrap" aria-labelledby="mast-h">
@@ -674,7 +683,7 @@ function pageTourIndex() {
   return layout({ title: 'Hành trình', description: 'Các hành trình tour nước ngoài của HAY TOUR: lịch trình, giá, lịch khởi hành.', path: '/tour/', body, headerTone: 'ink' });
 }
 function pageVisaIndex() {
-  const ready = { 'Trung Quốc': '/visa/trung-quoc/', 'Ý': '/visa/y/' };
+  const ready = Object.fromEntries(VISA_GROUPS.flatMap(([, cs]) => cs).filter(visaHref).map(c => [c, visaHref(c)]));
   const body = `
 <section class="mast wrap" aria-labelledby="mast-h">
   <p class="eyebrow">Visa</p>
@@ -713,8 +722,8 @@ function pageStory(s) {
   <header class="art__head wrap">
     <p class="eyebrow"><a href="/cau-chuyen/">Câu chuyện</a> · ${esc(s.kind)}</p>
     <h1 class="h-art"${t}>${esc(s.title)}</h1>
-    <p class="art__lead"${tam()}>${esc(s.lead)}</p>
-    ${s.source && !PROD ? `<p class="slot-note slot-note--inline" data-slot>Bài nguyên văn từ web cũ (${esc(s.source.replace('https://', ''))}). Câu dẫn ở trên em viết tạm. Ảnh gốc ${s.slug.startsWith('krist') ? '960px' : '1920px'}, giữ nguyên, không phóng to.</p>` : ''}
+    ${s.lead ? `<p class="art__lead"${tam()}>${esc(s.lead)}</p>` : ''}
+    ${s.source && !PROD ? `<p class="slot-note slot-note--inline" data-slot>Bài nguyên văn từ web cũ (${esc(s.source.replace('https://', ''))}). Ảnh gốc ${s.slug.startsWith('krist') ? '960px' : '1920px'}, giữ nguyên, không phóng to.</p>` : ''}
     <p class="art__meta">${viDate(s.date)} · ${s.read} phút đọc</p>
   </header>
   <figure class="art__hero" data-hero-media>${img(s.img, { alt: '', eager: true, sizes: '100vw', pos: s.heroPos || '' })}</figure>
@@ -722,7 +731,7 @@ function pageStory(s) {
   ${tour ? `<aside class="art__tour wrap"><a class="tourlink" href="/tour/${tour.slug}/"><div class="tourlink__media">${img(tour.card, { alt: '', sizes: '200px' })}</div><div><span class="kicker">Hành trình trong bài</span><strong>${esc(tour.name)}</strong><span>${esc(tour.days)} ${icon.arrow}</span></div></a></aside>` : ''}
 </article>
 <section class="more wrap" aria-labelledby="more-h"><h2 class="h-section" id="more-h">Đọc tiếp</h2><div class="feed__grid">${others.map(o => storyCard(o)).join('')}</div></section>`;
-  return layout({ title: s.title, description: s.lead, path: `/cau-chuyen/${s.slug}/`, body, headerTone: 'ink', ogImage: s.img.startsWith('tam/') ? '/media/og-share.jpg' : `/media/${s.img}-1280.webp`,
+  return layout({ title: s.title, description: s.lead || s.desc || s.title, path: `/cau-chuyen/${s.slug}/`, body, headerTone: 'ink', ogImage: s.img.startsWith('tam/') ? '/media/og-share.jpg' : `/media/${s.img}-1280.webp`,
     jsonld: { '@context': 'https://schema.org', '@type': 'Article', headline: s.title, datePublished: s.date, publisher: { '@type': 'Organization', name: site.name } } });
 }
 
@@ -862,4 +871,19 @@ write('_headers', `/assets/*\n  Cache-Control: public, max-age=31536000, immutab
 // Hosting PA (Apache)
 write('.htaccess', `ErrorDocument 404 /404.html\nDirectoryIndex index.html\n<IfModule mod_expires.c>\n  ExpiresActive On\n  ExpiresByType font/woff2 "access plus 1 year"\n  ExpiresByType image/webp "access plus 30 days"\n  ExpiresByType image/svg+xml "access plus 30 days"\n  ExpiresByType text/css "access plus 1 year"\n  ExpiresByType application/javascript "access plus 1 year"\n</IfModule>\n<IfModule mod_headers.c>\n  Header set X-Content-Type-Options "nosniff"\n</IfModule>\n`);
 
+// Production: báo đường dẫn nội bộ không có trang và trang còn dùng hình tạm (không tự sửa).
+if (PROD) {
+  const warn = [];
+  const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith('.html') ? [join(d, e.name)] : []);
+  for (const f of walk(dist)) {
+    const h = readFileSync(f, 'utf8'), rel = f.slice(dist.length);
+    if (h.includes('/media/tam/')) warn.push(`${rel}: còn hình tạm`);
+    for (const [, u] of h.matchAll(/href="(\/[^"#?]*)/g)) {
+      if (u.startsWith('/assets/') || u.startsWith('/media/')) continue;
+      const target = join(dist, u, u.endsWith('/') ? 'index.html' : '');
+      if (!existsSync(target)) warn.push(`${rel}: link tới ${u} chưa có trang`);
+    }
+  }
+  if (warn.length) console.warn(`CHƯA SẴN SÀNG PHÁT HÀNH (${warn.length}):\n- ` + [...new Set(warn)].join('\n- '));
+}
 console.log(`Đã build ${urls.length + 1} trang -> dist/ (${PROD ? 'production' : 'demo'}${PIXEL ? ', có Pixel' : ''}${FORM_ENDPOINT ? ', form đã nối' : ', form chưa nối'})`);

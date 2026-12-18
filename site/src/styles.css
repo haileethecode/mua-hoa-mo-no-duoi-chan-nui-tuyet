@@ -1307,3 +1307,7 @@ html[data-theme="sang"] .menu .mmenu__in a.mmenu__all { color: #2a7d35; }
 .vgroup h4 { font: 600 15px/1.3 var(--sans); margin: 18px 0 8px; color: var(--ink-2); }
 .vgroup p { margin: 0 0 10px; color: var(--ink-2); }
 .vclosing { padding-bottom: clamp(40px, 6vw, 80px); font-size: 18px; max-width: 60ch; }
+
+/* Nhãn chương trình mẫu, không nhận đặt chỗ */
+.badge-mau { display: inline-block; font: 600 12px/1.2 var(--sans, sans-serif); letter-spacing: .04em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; background: #fff3c4; color: #4a3800; }
+.badge-mau--hero { margin: 0 0 14px; }

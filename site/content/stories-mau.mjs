@@ -1,5 +1,5 @@
 // Hai bài mẫu lấy NGUYÊN VĂN từ web cũ haytour.com.vn (17/12, phiếu #3). Chỉ đổi chữ IN HOA ở tiêu đề/đề mục thành chữ thường;
-// lỗi chính tả trong bài gốc giữ nguyên, liệt kê trong phiếu để chị quyết. `lead` là câu dẫn em viết thêm (tạm).
+// lỗi chính tả trong bài gốc giữ nguyên, liệt kê trong phiếu để chị quyết. Không thêm câu dẫn tự viết; lời dẫn biên tập (nếu có) để riêng và chờ duyệt.
 export const sampleStories = [
   {
     "slug": "hanh-trinh-nam-cuc-dao-livingston",
@@ -7,7 +7,6 @@ export const sampleStories = [
     "sample": true,
     "source": "https://haytour.com.vn/hanh-trinh-nam-cuc-dao-livingston",
     "title": "Tại sao nên đi Nam Cực vào tháng Ba cùng HAY TOUR?",
-    "lead": "Đảo Livingston chỉ mở cửa cho những đoàn đi đúng lúc. Trên bãi cát đen ấy, đá kể chuyện Trái Đất.",
     "date": "2026-03-27",
     "read": 9,
     "img": "cc-livingston-doan",
@@ -112,7 +111,6 @@ export const sampleStories = [
     "sample": true,
     "source": "https://haytour.com.vn/kristiansand-chuyen-bay-gio-moi-ke",
     "title": "Kristiansand, chuyện bây giờ mới kể",
-    "lead": "Một hòn đảo nhỏ ngoài cảng Kristiansand, một ngọn hải đăng, và căn phòng của người đàn bà giữ lửa.",
     "date": "2025-01-10",
     "read": 7,
     "img": "cc-kristiansand-0",
