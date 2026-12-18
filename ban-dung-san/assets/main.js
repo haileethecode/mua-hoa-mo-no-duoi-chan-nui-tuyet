@@ -68,6 +68,21 @@
   menu && menu.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && menu && !menu.hidden) { closeMenu(); menuBtn.focus(); } });
 
+  /* ---- trang tour khuôn B: mở tất cả ngày, in, đánh dấu mục đang xem ---- */
+  const tbAll = $('[data-tb-all]');
+  if (tbAll) tbAll.addEventListener('click', () => {
+    const ds = $$('.tb-day'); const open = ds.some(d => !d.open);
+    ds.forEach(d => { d.open = open; }); tbAll.textContent = open ? 'Thu gọn' : 'Mở tất cả';
+  });
+  const tbPrint = $('[data-tb-print]');
+  if (tbPrint) tbPrint.addEventListener('click', () => { $$('.tb-day').forEach(d => { d.open = true; }); window.print(); });
+  const tbNav = $('[data-tb-nav]');
+  if (tbNav && 'IntersectionObserver' in window) {
+    const links = $$('a', tbNav);
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('is-on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
+    links.forEach(a => { const s = document.getElementById(a.getAttribute('href').slice(1)); if (s) io.observe(s); });
+  }
+
   /* ---- trang chủ: ảnh chạy toàn màn hình, mỗi ảnh một câu, tour nối tour ---- */
   const show = $('[data-show]');
   if (show) {
@@ -220,6 +235,17 @@
     col.addEventListener('mouseleave', () => dots.forEach(d => d.classList.remove('is-hot')));
   });
 
+  /* ---- khối điểm đến: tab châu lục ---- */
+  const dx = $('[data-dx]');
+  if (dx) {
+    const tabs = $$('[role="tab"]', dx);
+    const pick = b => { tabs.forEach(x => { const on = x === b; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; const p = document.getElementById(x.getAttribute('aria-controls')); if (p) p.hidden = !on; }); };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => pick(b));
+      b.addEventListener('keydown', e => { const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (k) { e.preventDefault(); const nb = tabs[(i + k + tabs.length) % tabs.length]; pick(nb); nb.focus(); } });
+    });
+  }
+
   /* ---- hero vào cảnh ---- */
   const hero = $('[data-hero]');
   const enter = () => requestAnimationFrame(() => { hero && hero.classList.add('is-in'); root.classList.add('is-in'); });
@@ -265,7 +291,7 @@
     $$('[data-deps-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.depsTab === 'all')));
     let shown = 0;
     $$('[data-trip]', grid).forEach(card => {
-      const okD = map ? map.places.some(p => matchesPlace(card, p)) : (!den || same(card.dataset.region, den));
+      const okD = map ? (map.countries ? map.countries.some(c => (card.dataset.countries || '').split('|').includes(c)) : map.places.some(p => matchesPlace(card, p))) : (!den || same(card.dataset.region, den));
       const okM = !thang || (card.dataset.months || '').split(',').includes(String(thang));
       card.hidden = !(okD && okM); card.classList.remove('is-extra'); if (!card.hidden) shown++;
     });
@@ -289,7 +315,8 @@
     const place = a.dataset.mapPlace;
     const places = place ? [place] : $$(`.world__col[data-c="${a.dataset.mapArea}"] .world__place`).map(el => el.dataset.mapPlace);
     if (finder) finder.reset();
-    applyFilter('', '', { label: place || a.dataset.mapLabel, places });
+    const countries = a.dataset.mapCountries ? JSON.parse(a.dataset.mapCountries) : null;
+    applyFilter('', '', { label: place || a.dataset.mapLabel, places, countries });
     history.replaceState(null, '', location.pathname + '#sap-khoi-hanh');
     scrollToEl($('#sap-khoi-hanh'));
   }));
