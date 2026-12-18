@@ -1470,3 +1470,11 @@ html:not([data-theme="sang"]) .dx-sum b { color: #ff6b5e; }
   .dx-list { grid-template-columns: 1fr; }
   .dx-tabs button { padding: 8px 14px 12px; }
 }
+
+/* Nhật ký đồng bộ 18/12 (09:29): màu bôi chọn chữ */
+::selection { background: #eafdac; color: #142719; }
+/* Nhật ký đồng bộ 18/12 (09:46): chế độ Sáng, chữ/logo chữ/biểu tượng/hotline trên thanh đầu trang xanh đậm, từ màn hình đầu và khi cuộn */
+html[data-theme="sang"] .hdr, html[data-theme="sang"] .hdr.is-solid, html[data-theme="sang"][data-tone] .hdr:not(.is-solid),
+html[data-theme="sang"] .hdr .hdr__nav, html[data-theme="sang"] .hdr .logo__word, html[data-theme="sang"] .hdr .hdr__tel,
+html[data-theme="sang"] .hdr .hdr__theme, html[data-theme="sang"].menu-open .hdr { color: #142719 !important; }
+html[data-theme="sang"] .hdr .hdr__tel { border-color: rgba(20, 39, 25, .35); }

@@ -22,8 +22,7 @@
   let lastY = 0;
   const onScroll = y => {
     hdr.classList.toggle('is-solid', y > 40);
-    hdr.classList.toggle('is-hidden', y > 600 && y > lastY + 4 && !root.classList.contains('menu-open'));
-    if (y < lastY - 4) hdr.classList.remove('is-hidden');
+    // Thanh điều hướng luôn ghim khi cuộn lên lẫn xuống (nhật ký đồng bộ 18/12, 09:26); chỉ đổi nền.
     lastY = y;
   };
   addEventListener('scroll', () => onScroll(scrollY), { passive: true }); onScroll(scrollY);
