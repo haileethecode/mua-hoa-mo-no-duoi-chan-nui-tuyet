@@ -549,10 +549,12 @@ ${explorer()}
         <p class="press__src"${v.date ? '' : tam()}>${esc(v.src)}${v.program ? ' · ' + esc(v.program) : ''} · ${esc(v.date || '[ngày phát sóng]')}</p>
         <h3 class="press__t"${v.title ? '' : tam()}><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title || 'Phóng sự về Hay Tour')} <small>(mở trên YouTube ↗)</small></a></h3>
       </article>`).join('')}
-      <article class="press__card"><div class="press__media"${tam()}><span class="press__logo">[kênh / báo]</span></div><p class="press__src"${tam()}>[nguồn] · [ngày]</p><h3 class="press__t"${tam()}>[tiêu đề bài]</h3></article>
-      <article class="press__card"><div class="press__media"${tam()}><span class="press__logo">[kênh / báo]</span></div><p class="press__src"${tam()}>[nguồn] · [ngày]</p><h3 class="press__t"${tam()}>[tiêu đề bài]</h3></article>
+      <div class="press__list">
+        <p class="press__lh">Bài viết, ảnh của anh Trần Trường trên báo</p>
+        <ul>${home.articlesPress.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener"><span class="press__src">${esc(x.src)} · ${esc(x.date)}</span><b>${esc(x.title)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ''}</a></li>`).join('')}</ul>
+      </div>
     </div>
-    ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Video do chị gửi 21/12 (youtu.be/wIAwmL8g21o). Tiêu đề và kênh (HTV Chuyên đề) đọc từ YouTube. Ngày phát sóng chưa đọc được: chị bổ sung giúp, em không tự điền. Đã tìm thêm trên web: chưa thấy bài báo/phóng sự nào khác về Hay Tour, 2 ô còn lại chờ chị gửi.</p>'}
+    ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Video do chị gửi 21/12 (youtu.be/wIAwmL8g21o). Tiêu đề và kênh (HTV Chuyên đề) đọc từ YouTube. Ngày phát sóng chưa đọc được: chị bổ sung giúp, em không tự điền. 6 bài 1thegioi.vn: đã mở từng bài, đều ký tên/ảnh Trần Trường; bài Ocean Albatros ghi rõ \"Giám đốc Hay Tour\". Chỉ để chữ và link tới bài gốc, không lấy ảnh của báo. Bài VnEconomy về Pakistan (2023) không nhắc Hay Tour nên chưa đưa vào.</p>'}
   </div>
 </section>
 

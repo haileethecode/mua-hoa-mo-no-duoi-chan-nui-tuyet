@@ -1588,3 +1588,15 @@ html[data-theme="sang"] .press__logo { color: #142719; }
 .press__card--lead .press__play::after { left: 25px; top: 20px; border-left-width: 20px; border-top-width: 12px; border-bottom-width: 12px; }
 .press__t a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .press__t small { font-weight: 400; font-size: 13px; color: var(--ink-3); }
+/* bài báo: danh sách chữ cạnh video HTV */
+.press__grid { grid-template-columns: 1.15fr 1fr; align-items: start; }
+.press__list { display: grid; gap: 4px; }
+.press__lh { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 6px; }
+.press__list ul { list-style: none; margin: 0; padding: 0; }
+.press__list a { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.press__list li:first-child a { padding-top: 4px; }
+.press__list b { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.press__list small { font-size: 14px; color: #2a7d35; }
+html:not([data-theme="sang"]) .press__list small { color: #7cd100; }
+.press__list a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 899px) { .press__grid { grid-template-columns: 1fr; } }

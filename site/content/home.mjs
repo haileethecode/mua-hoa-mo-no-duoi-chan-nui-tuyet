@@ -111,6 +111,15 @@ export const home = {
   press: [
     { src: 'HTV', yt: 'wIAwmL8g21o', url: 'https://youtu.be/wIAwmL8g21o', program: 'kênh HTV Chuyên đề', title: 'PAKISTAN - NHỮNG MẢNH GHÉP CỦA THỜI GIAN', date: '', cover: 'press-htv-pakistan' }, // ảnh bìa: ảnh đại diện của chính video trên YouTube (1280px), chỉ dùng làm bìa dẫn tới video // chị HKT gửi 21/12; tiêu đề + kênh đọc từ YouTube oEmbed, ngày chưa đọc được
   ],
+  // Bài trên báo: đã mở từng bài (21/12) để xác nhận tác giả/ảnh là Trần Trường; tiêu đề, ngày chép nguyên từ trang gốc.
+  articlesPress: [
+    { src: '1thegioi.vn', date: '04/08/2026', title: 'Vì sao người Indonesia tự hào về rồng Komodo?', url: 'https://1thegioi.vn/vi-sao-nguoi-indonesia-tu-hao-ve-rong-komodo-255958.html' },
+    { src: '1thegioi.vn', date: '30/07/2026', title: "Vì sao một đĩa salad được gọi là 'Salad triệu phú'?", url: 'https://1thegioi.vn/vi-sao-mot-dia-salad-duoc-goi-la-salad-trieu-phu-255705.html' },
+    { src: '1thegioi.vn', date: '13/03/2026', title: 'Ocean Albatros - tàu thám hiểm công nghệ cao đưa khách Việt chinh phục Nam Cực', url: 'https://1thegioi.vn/ocean-albatros-tau-tham-hiem-cong-nghe-cao-dua-khach-viet-chinh-phuc-nam-cuc-248523.html', note: 'Ông Trần Trường, Giám đốc Hay Tour, chia sẻ trải nghiệm trên tàu' },
+    { src: '1thegioi.vn', date: '10/03/2026', title: 'Khám phá rừng Amazon: Loài ong chế tác nước hoa tìm bạn tình và nỗi cô đơn của khỉ mặt đỏ Whiskey', url: 'https://1thegioi.vn/kham-pha-rung-amazon-loai-ong-che-tac-nuoc-hoa-tim-ban-tinh-va-noi-co-don-cua-khi-mat-do-whiskey-247327.html' },
+    { src: '1thegioi.vn', date: '07/03/2026', title: 'Du khách Việt trekking rừng Amazon, khám phá bí mật cây dẻ Brazil', url: 'https://1thegioi.vn/du-khach-viet-trekking-rung-amazon-kham-pha-bi-mat-cay-de-brazil-247185.html' },
+    { src: '1thegioi.vn', date: '16/01/2026', title: "Taxila: 'Thung lũng Silicon' về y học và khoa học của thế giới cổ đại", url: 'https://1thegioi.vn/taxila-thung-lung-silicon-ve-y-hoc-va-khoa-hoc-cua-the-gioi-co-dai-244758.html' },
+  ],
   articles: { title: 'Bài viết từ những chuyến đi.' },
   support: {
     title: 'Hay Tour lo cho quý khách những gì.',
