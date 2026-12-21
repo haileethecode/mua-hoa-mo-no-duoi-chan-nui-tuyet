@@ -296,7 +296,7 @@ function megaNav() {
       ${PROD ? '' : '<p class="mega__note">Demo: Visa Trung Quốc và Ý có trang mẫu; danh sách nước lấy theo web cũ của chị.</p>'}` },
     { id: 've', label: 'Về Hay Tour', href: '/doi-ngu/', all: 'Đội ngũ HAY TOUR', panel: `
       <div class="mega__cols mega__cols--3">
-        <div class="mega__col"><p class="mega__h">Chúng tôi</p>${link('/#thu-ngo', 'Thư ngỏ của CEO')}${link('/#ho-tro', 'Hay Tour lo cho quý khách những gì')}${link('/#dong-hanh', 'Những người đồng hành')}${link('/doi-ngu/', 'Đội ngũ Hay Tour')}${link('/#ban-do', 'Hay Tour đã đưa khách tới đâu')}</div>
+        <div class="mega__col"><p class="mega__h">Chúng tôi</p>${link('/ve-chung-toi/#thu-ngo', 'Thư ngỏ của CEO')}${link('/#ho-tro', 'Hay Tour lo cho quý khách những gì')}${link('/#dong-hanh', 'Những người đồng hành')}${link('/doi-ngu/', 'Đội ngũ Hay Tour')}${link('/#ban-do', 'Hay Tour đã đưa khách tới đâu')}</div>
         <div class="mega__col"><p class="mega__h">Khách nói</p>${link('/#danh-gia', 'Đánh giá trên Google Maps')}${link('/#doan-da-di', 'Những đoàn đã đi')}${link(site.facebook, 'Facebook Hay Tour', ' target="_blank" rel="noopener"')}</div>
         <div class="mega__col"><p class="mega__h">Liên hệ</p><a href="tel:${site.hotlineTel}">Hotline ${site.hotline}</a>${link(site.zalo, 'Nhắn Zalo', ' target="_blank" rel="noopener"')}<span class="mega__fine"${site.address ? '' : tam()}>${esc(site.address || site.addressNote)}</span></div>
       </div>` },
@@ -453,19 +453,29 @@ function pageHome() {
   <span class="hero__dim" aria-hidden="true"></span>
 </section>
 
-<section class="lt lt--c letter--photo" id="thu-ngo" aria-labelledby="letter-h">
-  <div class="lt-c">
-    <div class="lt-c__col">
-      <p class="eyebrow lt-c__eye" id="letter-h">${L.eyebrow}</p>
-      <p class="lt__hello" data-words${L.approved ? '' : tam()}>${esc(L.hello)}</p>
-      ${L.paras.map(p => `<p data-words${L.approved ? '' : tam()}>${accent(p)}</p>`).join('')}
-      ${L.tagline ? `<p class="lt__tagline" data-words>${accent(L.tagline)}</p>` : ''}
-      <p class="lt__sign"><span class="letter__role">${esc(L.role)}</span><span class="sig">${esc(L.sign)}</span></p>
-      ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Thư ngỏ bản đã duyệt (phiếu #3). Chờ ảnh chân dung anh Trường. <a href="/thu-ngo-mau/">Xem lại 4 mẫu →</a></p>'}
-    </div>
-  </div>
-</section>
 </div>
+
+<section class="env" id="thu-ngo" aria-labelledby="env-h">
+  <a class="env__link" href="/ve-chung-toi/#thu-ngo" aria-label="Đọc thư ngỏ đầy đủ của anh Trần Văn Trường, trang Về chúng tôi">
+    <div class="env__stage" data-env>
+      <span class="env__back" aria-hidden="true"></span>
+      <span class="env__flap" aria-hidden="true"></span>
+      <div class="env__paper">
+        <p class="env__eye" id="env-h">${L.eyebrow}</p>
+        <p class="env__hello">${esc(L.hello)}</p>
+        <p class="env__p">${accent(L.paras[0])}</p>
+        <p class="env__p env__p--ghost" aria-hidden="true">${esc(L.paras[1].replace(/\*/g, ''))}</p>
+      </div>
+      <div class="env__front" aria-hidden="true">
+        <span class="env__to">Gửi quý khách</span>
+        <span class="env__from">Từ: Trần Văn Trường · HAY TOUR</span>
+        <span class="env__stamp">${img('canh-pakistan-hunza-thu', { alt: '', sizes: '90px' })}<i>HAY TOUR</i></span>
+        <span class="env__post">TP.HCM</span>
+      </div>
+    </div>
+    <span class="env__cta">Đọc thư đầy đủ <i aria-hidden="true">→</i></span>
+  </a>
+</section>
 
 <section class="deps" id="sap-khoi-hanh" aria-labelledby="deps-h" data-deps data-sheet="${SHEET_ID}" data-sheet-tab="${esc(SHEET_TAB)}">
   <span class="deps__anchor" id="chac-chan" aria-hidden="true"></span><span class="deps__anchor" id="tour-doc-la" aria-hidden="true"></span>
@@ -1003,6 +1013,25 @@ function pageLetterTest() {
 }
 
 // ---------- ĐỘI NGŨ ----------
+function pageAbout() {
+  const L = home.letter;
+  const body = `
+<section class="lt lt--c letter--photo letter--page" id="thu-ngo" aria-labelledby="letter-h">
+  <div class="lt-c">
+    <div class="lt-c__bg">${img('canh-pakistan-hunza-thu', { alt: '', sizes: '100vw', pos: '50% 55%', eager: true })}</div>
+    <div class="lt-c__col">
+      <p class="eyebrow lt-c__eye" id="letter-h">Về chúng tôi · ${L.eyebrow}</p>
+      <p class="lt__hello" data-words>${esc(L.hello)}</p>
+      ${L.paras.map(p => `<p data-words>${accent(p)}</p>`).join('')}
+      ${L.tagline ? `<p class="lt__tagline" data-words>${accent(L.tagline)}</p>` : ''}
+      <p class="lt__sign"><span class="letter__role">${esc(L.role)}</span><span class="sig">${esc(L.sign)}</span></p>
+    </div>
+  </div>
+</section>
+<section class="wrap about-next"><p>Gặp những người sẽ đi cùng quý khách.</p><p><a class="btn btn--solid" href="/doi-ngu/">Đội ngũ HAY TOUR</a> <a class="btn" href="/#sap-khoi-hanh">Xem lịch khởi hành</a></p>${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Trang Về chúng tôi bản demo: hiện mới có thư ngỏ. Phần giới thiệu công ty chờ nội dung.</p>'}</section>`;
+  return layout({ title: 'Về chúng tôi', path: '/ve-chung-toi/', body, headerTone: 'light' });
+}
+
 function pageTeam() {
   const body = `
 <section class="hero hero--short" data-hero aria-label="Đội ngũ">
@@ -1067,6 +1096,7 @@ write('visa/index.html', pageVisaIndex());
 write('cau-chuyen/index.html', pageStories());
 for (const s of stories) write(`cau-chuyen/${s.slug}/index.html`, pageStory(s));
 write('doi-ngu/index.html', pageTeam());
+write('ve-chung-toi/index.html', pageAbout());
 for (const ep of episodes) write(`boc-tach/${ep.slug}/index.html`, pageBocTach(ep));
 if (!PROD) write('thu-ngo-mau/index.html', pageLetterTest());
 write('404.html', page404());

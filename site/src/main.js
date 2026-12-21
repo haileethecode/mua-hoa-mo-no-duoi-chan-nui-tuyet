@@ -171,6 +171,20 @@
     }
   }
 
+  /* ---- thư ngỏ phong thư: lá thư trượt lên khi cuộn tới ---- */
+  {
+    const env = $('.env');
+    // chiều cao phong bì tính theo đoạn đầu: thân phong bì che ngay sau đoạn "Tôi là Trần Văn Trường…"
+    const fit = () => { const st = $('[data-env]', env), p1 = $('.env__p', env), fr = $('.env__front', env); if (!st || !p1) return;
+      const paper = p1.offsetParent; st.style.setProperty('--h', (paper.offsetTop + p1.offsetTop + p1.offsetHeight + 22 + fr.offsetHeight) + 'px'); };
+    if (env) { fit(); addEventListener('resize', fit); document.fonts && document.fonts.ready.then(fit); }
+    if (env && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      env.classList.add('js-env');
+      const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { env.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.35 });
+      io.observe(env);
+    }
+  }
+
   /* ---- bóc tách di sản: chọn lớp, mô hình 3D chuyển cảnh (boc-tach-3d.js nghe sự kiện bx:go) ---- */
   // hai giao diện cho cả website: Sáng (nền Lá non, mặc định từ 21/12) và Tối. Lựa chọn lưu ở localStorage 'ht-theme';
   // đoạn script nhỏ trong <head> đặt data-theme trước khi trang hiện để không nháy.
