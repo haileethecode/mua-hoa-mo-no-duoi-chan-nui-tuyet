@@ -176,6 +176,7 @@
     const env = $('.env');
     // chiều cao phong bì tính theo đoạn đầu: thân phong bì che ngay sau đoạn "Tôi là Trần Văn Trường…"
     const fit = () => { const st = $('[data-env]', env), p1 = $('.env__p', env), fr = $('.env__front', env); if (!st || !p1) return;
+      if (innerWidth >= 900) st.style.setProperty('--front', st.offsetWidth + 'px'); else st.style.removeProperty('--front'); // máy tính: thân phong bì vuông
       const paper = p1.offsetParent; st.style.setProperty('--h', (paper.offsetTop + p1.offsetTop + p1.offsetHeight + 22 + fr.offsetHeight) + 'px'); };
     if (env) { fit(); addEventListener('resize', fit); document.fonts && document.fonts.ready.then(fit); }
     if (env && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

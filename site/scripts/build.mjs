@@ -467,9 +467,10 @@ function pageHome() {
         <p class="env__p env__p--ghost" aria-hidden="true">${esc(L.paras[1].replace(/\*/g, ''))}</p>
       </div>
       <div class="env__front" aria-hidden="true">
+        <svg class="env__folds" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="env__fl" points="0,0 50,56 0,100"/><polygon class="env__fl env__fl--r" points="100,0 50,56 100,100"/><polygon class="env__fb" points="0,100 50,48 100,100"/></svg>
         <span class="env__to">Gửi quý khách</span>
         <span class="env__from">Từ: Trần Văn Trường · HAY TOUR</span>
-        <span class="env__stamp">${img('canh-pakistan-hunza-thu', { alt: '', sizes: '90px' })}<i>HAY TOUR</i></span>
+        <span class="env__stamp">${img('canh-pakistan-hunza-thu', { alt: '', sizes: '120px' })}<img class="env__stamp-logo" src="/logo-160.png" alt="" width="34" height="34"><i>HAY TOUR</i></span>
         <span class="env__post">TP.HCM</span>
       </div>
     </div>
