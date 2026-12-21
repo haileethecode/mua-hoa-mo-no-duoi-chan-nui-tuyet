@@ -546,7 +546,7 @@ ${explorer()}
     <div class="press__grid">
       <div class="press__vids">${home.press.map((v, i) => `<article class="press__card press__card--lead">
         <div class="press__media" data-yt="${esc(v.yt)}"><span class="press__logo">${esc(v.src)}</span>${v.cover ? img(v.cover, { alt: '', sizes: i === 0 ? '(min-width: 900px) 40vw, 90vw' : '(min-width: 900px) 25vw, 90vw' }) : ''}<button type="button" class="press__playbtn" data-yt-play aria-label="Xem phóng sự ${esc(v.src)}"><span class="press__play" aria-hidden="true"></span></button></div>
-        <p class="press__src"${v.date ? '' : tam()}>${esc(v.src)}${v.program ? ' · ' + esc(v.program) : ''} · ${esc(v.date || '[ngày phát sóng]')}</p>
+        <p class="press__src">${esc(v.src)}${v.program ? ' · ' + esc(v.program) : ''}${v.date ? ' · ' + esc(v.date) : ''}</p>
         <h3 class="press__t"${v.title ? '' : tam()}><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title || 'Phóng sự về Hay Tour')} <small>(mở trên YouTube ↗)</small></a></h3>
       </article>`).join('')}</div>
       <div class="press__list">
