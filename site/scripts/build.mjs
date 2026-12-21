@@ -544,11 +544,15 @@ ${explorer()}
   <div class="wrap">
     <div class="press__head"><p class="eyebrow">Truyền thông</p><h2 class="h-section" id="press-h"${tam()}>Hay Tour trên truyền thông.</h2></div>
     <div class="press__grid">
-      <article class="press__card press__card--lead"><div class="press__media"${tam()}><span class="press__logo">HTV</span><span class="press__play" aria-hidden="true"></span></div><p class="press__src"${tam()}>HTV · [tên chương trình] · [ngày phát sóng]</p><h3 class="press__t"${tam()}>[tiêu đề phóng sự]</h3></article>
+      ${home.press.map((v, i) => `<article class="press__card${i === 0 ? ' press__card--lead' : ''}">
+        <div class="press__media" data-yt="${esc(v.yt)}"><span class="press__logo">${esc(v.src)}</span><img src="https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><button type="button" class="press__playbtn" data-yt-play aria-label="Xem phóng sự ${esc(v.src)}"><span class="press__play" aria-hidden="true"></span></button></div>
+        <p class="press__src"${v.date ? '' : tam()}>${esc(v.src)}${v.program ? ' · ' + esc(v.program) : ''} · ${esc(v.date || '[ngày phát sóng]')}</p>
+        <h3 class="press__t"${v.title ? '' : tam()}><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title || 'Phóng sự về Hay Tour')} <small>(mở trên YouTube ↗)</small></a></h3>
+      </article>`).join('')}
       <article class="press__card"><div class="press__media"${tam()}><span class="press__logo">[kênh / báo]</span></div><p class="press__src"${tam()}>[nguồn] · [ngày]</p><h3 class="press__t"${tam()}>[tiêu đề bài]</h3></article>
       <article class="press__card"><div class="press__media"${tam()}><span class="press__logo">[kênh / báo]</span></div><p class="press__src"${tam()}>[nguồn] · [ngày]</p><h3 class="press__t"${tam()}>[tiêu đề bài]</h3></article>
     </div>
-    ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Chờ chị gửi đường dẫn phóng sự HTV (và các bài báo khác nếu có). Web cũ không có mục này nên em chưa có nguồn, không tự điền.</p>'}
+    ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Video do chị gửi 21/12 (youtu.be/wIAwmL8g21o). Tiêu đề, chương trình, ngày phát sóng: chờ đọc từ YouTube (máy demo chưa vào được YouTube), không tự điền. Đã tìm thêm trên web: chưa thấy bài báo/phóng sự nào khác về Hay Tour, 2 ô còn lại chờ chị gửi.</p>'}
   </div>
 </section>
 

@@ -437,6 +437,15 @@
   addEventListener('hashchange', openGroup); if (/^#(chac-chan|tour-doc-la)$/.test(location.hash)) setTimeout(openGroup, 60);
   $$('[data-show-all]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); moreOpen = false; showTab('all'); }));
 
+  /* ---- truyền thông: bấm ảnh bìa thì mở video YouTube ngay trên trang (chỉ tải YouTube khi khách bấm) ---- */
+  $$('[data-yt-play]').forEach(btn => btn.addEventListener('click', () => {
+    const box = btn.closest('[data-yt]'), id = box.dataset.yt;
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+    f.title = 'Phóng sự về Hay Tour'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+    box.replaceChildren(f);
+  }));
+
   /* ---- dải cuộn ngang: nút lùi/tiếp ---- */
   $$('[data-rail]').forEach(rail => {
     const sec = rail.closest('section');

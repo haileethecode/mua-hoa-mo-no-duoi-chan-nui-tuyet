@@ -1579,3 +1579,12 @@ html[data-theme="sang"] .press__logo { color: #142719; }
 }
 @media (max-width: 420px) { .qs-contact__a--tel span { font-size: 0; } .qs-contact__a--tel span .qs-contact__w { display: inline; font-size: 14px; } }
 .menu nav a.mmenu__sure { font: inherit; font-weight: 600; padding: 14px 0; }
+/* video truyền thông: ảnh bìa YouTube, bấm để xem ngay trên trang */
+.press__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.press__media iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.press__playbtn { position: absolute; inset: 0; border: 0; background: linear-gradient(transparent 55%, rgba(0, 0, 0, .35)); cursor: pointer; }
+.press__playbtn:focus-visible { outline: 3px solid #7cd100; outline-offset: -3px; }
+.press__card--lead .press__play { width: 64px; height: 64px; right: auto; bottom: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.press__card--lead .press__play::after { left: 25px; top: 20px; border-left-width: 20px; border-top-width: 12px; border-bottom-width: 12px; }
+.press__t a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.press__t small { font-weight: 400; font-size: 13px; color: var(--ink-3); }

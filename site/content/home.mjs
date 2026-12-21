@@ -107,6 +107,10 @@ export const home = {
     mapsUrl: '', // chờ đường dẫn trang Google Maps của Hay Tour
     count: 6,
   },
+  // Truyền thông: chỉ đưa video/bài có nguồn thật. Tiêu đề, ngày để trống cho tới khi đọc được từ chính trang gốc.
+  press: [
+    { src: 'HTV', yt: 'wIAwmL8g21o', url: 'https://youtu.be/wIAwmL8g21o', program: '', title: '', date: '' }, // chị HKT gửi 21/12
+  ],
   articles: { title: 'Bài viết từ những chuyến đi.' },
   support: {
     title: 'Hay Tour lo cho quý khách những gì.',
