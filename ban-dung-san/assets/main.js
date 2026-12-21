@@ -172,11 +172,11 @@
   }
 
   /* ---- bóc tách di sản: chọn lớp, mô hình 3D chuyển cảnh (boc-tach-3d.js nghe sự kiện bx:go) ---- */
-  // hai giao diện cho cả website: Tối (mặc định) và Sáng (nền Lá non). Lựa chọn lưu ở localStorage 'ht-theme';
+  // hai giao diện cho cả website: Sáng (nền Lá non, mặc định từ 21/12) và Tối. Lựa chọn lưu ở localStorage 'ht-theme';
   // đoạn script nhỏ trong <head> đặt data-theme trước khi trang hiện để không nháy.
   {
     const html = document.documentElement;
-    const segs = document.querySelectorAll('[data-theme]');
+    const segs = document.querySelectorAll('[data-theme]:not(html)'); // <html data-theme> là trạng thái, không phải nút
     const togs = document.querySelectorAll('[data-theme-toggle]');
     const paint = () => {
       const sang = html.getAttribute('data-theme') === 'sang';
@@ -191,7 +191,7 @@
     segs.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
     togs.forEach(b => b.addEventListener('click', () => setTheme(html.getAttribute('data-theme') === 'sang' ? 'toi' : 'sang')));
     // dự phòng khi trình xem chặn đoạn script trong <head>
-    try { if (!html.hasAttribute('data-theme') && localStorage.getItem('ht-theme') === 'sang') html.setAttribute('data-theme', 'sang'); } catch (e) {}
+    try { if (localStorage.getItem('ht-theme') === 'toi') html.removeAttribute('data-theme'); } catch (e) {}
     paint();
   }
   const bx = $('[data-bx]');
@@ -263,7 +263,7 @@
   const showTab = k => {
     curTab = k;
     depTabs.forEach(b => b.setAttribute('aria-selected', String(b.dataset.depsTab === k)));
-    $$('[data-trip]').forEach(c => { c.hidden = k === 'sure' ? c.dataset.sure !== '1' : k === 'hot' ? c.dataset.hot !== '1' : false; });
+    $$('[data-trip]').forEach(c => { c.hidden = k === 'sure' ? c.dataset.sure !== '1' : k === 'rare' ? c.dataset.rare !== '1' : k === 'hot' ? c.dataset.hot !== '1' : false; });
     const vis = $$('[data-trip]').filter(c => !c.hidden); vis.forEach((c, i) => c.classList.toggle('is-extra', i >= 9 && !moreOpen)); const mb = $('[data-more-btn]'); if (mb) mb.hidden = moreOpen || vis.length <= 9;
     const empty = $('[data-trips-empty]'); if (empty) empty.hidden = $$('[data-trip]').some(c => !c.hidden);
   };
@@ -314,20 +314,128 @@
     const place = a.dataset.mapPlace;
     const places = place ? [place] : $$(`.world__col[data-c="${a.dataset.mapArea}"] .world__place`).map(el => el.dataset.mapPlace);
     if (finder) finder.reset();
+    if (qs) qs.reset();
     const countries = a.dataset.mapCountries ? JSON.parse(a.dataset.mapCountries) : null;
     applyFilter('', '', { label: place || a.dataset.mapLabel, places, countries });
     history.replaceState(null, '', location.pathname + '#sap-khoi-hanh');
     scrollToEl($('#sap-khoi-hanh'));
   }));
-  if (finder) finder.addEventListener('submit', e => {
-    e.preventDefault();
-    const den = finder.den.value, thang = finder.thang.value;
-    applyFilter(den, thang);
-    const q = new URLSearchParams(); if (den) q.set('den', den); if (thang) q.set('thang', thang);
-    history.replaceState(null, '', `${location.pathname}${q.toString() ? '?' + q : ''}#sap-khoi-hanh`);
-    scrollToEl($('#sap-khoi-hanh'));
-  });
-  { const q = new URLSearchParams(location.search); if (grid && (q.get('den') || q.get('thang'))) { applyFilter(q.get('den') || '', q.get('thang') || ''); if (finder) { finder.den.value = q.get('den') || ''; finder.thang.value = q.get('thang') || ''; } } }
+  /* ---- ô tìm kiếm dài (21/12): KHÔNG BAO GIỜ để khách tìm mà không ra gì ----
+     1) hiểu chữ gõ: có dấu / không dấu, tên tiếng Anh, tên thành phố, gõ sai 1–2 chữ
+     2) nơi chưa có tour: gợi ý tour ở nước gần nhất
+     3) tháng chưa có lịch: hiện tháng gần nhất có lịch
+     4) không hiểu gì: hiện toàn bộ lịch sắp khởi hành kèm lời mời nhắn Zalo */
+  const qs = $('[data-qs]');
+  const qsData = (() => { try { return JSON.parse($('#qs-data').textContent); } catch (e) { return null; } })();
+  const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) { let prev = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } } return d[b.length]; };
+  const STOP = new Set('tour du lich di den toi muon o cho can tim nuoc chuyen khach quy minh gia re dep nhat nam va nhung cac mot hay'.split(' '));
+  const cardText = c => norm([$('.tc__t', c)?.textContent, c.dataset.region, (c.dataset.countries || '').replace(/\|/g, ' '), $('.tc__intro', c)?.textContent].join(' '));
+  const placeNames = qsData ? Object.keys(qsData.places) : [];
+  const keysOf = n => [norm(n), ...qsData.places[n].slice(3).map(norm)].filter(Boolean);
+  const findPlace = q => {
+    // khớp nguyên cụm từ (ưu tiên cụm dài), rồi châu lục, rồi gõ sai chính tả
+    const pad = ` ${q} `; let best = null;
+    for (const n of placeNames) for (const k of keysOf(n)) if (pad.includes(` ${k} `) && (!best || k.length > best.k.length)) best = { n, k };
+    for (const [w, id] of Object.entries(qsData.cont)) if (pad.includes(` ${w} `) && (!best || w.length > best.k.length)) best = { cont: id, k: w };
+    if (best) return best;
+    const words = q.split(' ').filter(w => w && !STOP.has(w)); let fz = null;
+    for (let len = 3; len >= 1; len--) for (let i = 0; i + len <= words.length; i++) {
+      const g = words.slice(i, i + len).join(' '); if (g.length < 4) continue;
+      for (const n of placeNames) for (const k of keysOf(n)) { if (k.length < 4) continue; const e = lev(g, k); const lim = k.length >= 6 ? 2 : 1;
+        if (e <= lim && (!fz || e < fz.e)) fz = { n, k, e, fixed: true }; }
+    }
+    return fz;
+  };
+  const dist = (a, b) => { const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) / 2 * r), y = (b[0] - a[0]) * r; return Math.hypot(x, y); };
+  const coord = n => qsData.places[n] ? qsData.places[n].slice(0, 2) : null;
+  const nearestMonth = (want, cards) => { const ms = new Set(cards.flatMap(c => (c.dataset.months || '').split(',').filter(Boolean).map(Number)));
+    let best = null; for (const m of ms) { const fwd = (m - want + 12) % 12, d = Math.min(fwd, 12 - fwd) + (fwd <= 6 ? 0 : 0.5); if (!best || d < best.d) best = { m, d }; } return best && best.m; };
+  const showResult = (list, label, msgs) => {
+    curTab = 'all'; moreOpen = true;
+    $$('[data-deps-tab]').forEach(b => b.setAttribute('aria-selected', 'false'));
+    const set = new Set(list);
+    $$('[data-trip]', grid).forEach(c => { c.hidden = !set.has(c); c.classList.remove('is-extra'); });
+    const mb = $('[data-more-btn]'); if (mb) mb.hidden = true;
+    $('[data-trips-empty]').hidden = true;
+    const note = $('[data-filter-note]'); note.hidden = false; note.replaceChildren();
+    if (label) { note.append('Đang xem: '); const st = document.createElement('strong'); st.textContent = label; note.append(st, '. '); }
+    msgs.forEach(m => { const sp = document.createElement('span'); sp.className = 'deps__msg'; sp.textContent = m + ' '; note.append(sp); });
+    const reset = document.createElement('button'); reset.type = 'button'; reset.textContent = 'Xem tất cả lịch'; note.append(reset);
+    reset.onclick = () => { qs && qs.reset(); moreOpen = false; note.hidden = true; showTab('all'); history.replaceState(null, '', location.pathname + '#sap-khoi-hanh'); };
+  };
+  const runSearch = (raw, thangSel) => {
+    if (!grid || !qsData) return;
+    const cards = $$('[data-trip]', grid), msgs = [];
+    let q = norm(raw).replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    let month = +thangSel || 0;
+    const mm = q.match(/\b(?:thang|t)\s*(1[0-2]|[1-9])\b/); if (mm) { if (!month) month = +mm[1]; q = q.replace(mm[0], ' ').replace(/\s+/g, ' ').trim(); }
+    if (/\btet\b/.test(q) && !month) { /* "Tết" khớp theo tên tour */ }
+    let pool = cards, label = '';
+    if (q) {
+      let pl = findPlace(q);
+      // cụm chữ khớp thẳng tên/giới thiệu tour (vd. "hoa anh đào") được ưu tiên hơn tên nước ngắn nằm lọt trong cụm (vd. "Anh")
+      const words0 = q.split(' ').filter(w => w && !STOP.has(w));
+      const textHits = words0.length ? cards.filter(c => words0.every(w => ` ${cardText(c)} `.includes(` ${w} `))) : [];
+      const hasTours = n => cards.some(c => (c.dataset.countries || '').split('|').includes(n));
+      if (pl && !pl.cont && !hasTours(pl.n) && textHits.length) pl = null;
+      if (pl && pl.fixed) msgs.push(`Hay Tour hiểu là “${pl.n}”.`);
+      if (pl && pl.cont) {
+        label = qsData.contName[pl.cont];
+        pool = cards.filter(c => (c.dataset.countries || '').split('|').some(n => qsData.places[n] && qsData.places[n][2] === pl.cont));
+        if (!pool.length) { pool = cards; msgs.push(`Hiện chưa có lịch đi ${label}, đang hiển thị toàn bộ lịch sắp khởi hành.`); }
+      } else if (pl) {
+        label = pl.n;
+        const ks = keysOf(pl.n);
+        pool = cards.filter(c => (c.dataset.countries || '').split('|').includes(pl.n) || ks.some(k => k.length >= 3 && ` ${cardText(c)} `.includes(` ${k} `)));
+        // địa danh cụ thể (vd. "hokkaido", "tay an") thì ưu tiên đúng tour đó
+        if (pl.k !== norm(pl.n) && !pl.fixed) { const exact = pool.filter(c => ` ${cardText(c)} `.includes(` ${pl.k} `)); if (exact.length) { pool = exact; label = raw.replace(/\b(?:tháng|thang|t)\s*\d{1,2}\b/i, '').trim(); } }
+        if (!pool.length) {
+          const here = coord(pl.n);
+          const scored = cards.map(c => ({ c, d: Math.min(...(c.dataset.countries || '').split('|').map(coord).filter(Boolean).map(x => dist(here, x)), 99) })).sort((a, b) => a.d - b.d);
+          const near = []; for (const s of scored) { for (const n of (s.c.dataset.countries || '').split('|')) if (n && !near.includes(n)) near.push(n); if (near.length >= 3) break; }
+          pool = scored.filter(s => (s.c.dataset.countries || '').split('|').some(n => near.includes(n))).map(s => s.c);
+          msgs.push(`Hiện Hay Tour chưa có lịch đi ${pl.n}. Gợi ý các tour ở nơi gần đó: ${near.join(', ')}.`);
+          label = `gần ${pl.n}`;
+        }
+      } else {
+        const words = q.split(' ').filter(w => w && !STOP.has(w));
+        const hay = c => ` ${cardText(c)} `;
+        let hit = words.length ? cards.filter(c => words.every(w => hay(c).includes(w.length < 3 ? ` ${w} ` : w))) : cards;
+        if (!hit.length && words.length) hit = cards.filter(c => words.some(w => w.length >= 3 && hay(c).includes(w)));
+        if (!hit.length && words.length) hit = cards.filter(c => hay(c).split(' ').some(t => t.length >= 4 && words.some(w => w.length >= 4 && lev(w, t) <= 1)));
+        if (hit.length) { pool = hit; label = `“${raw.trim()}”`; }
+        else { pool = cards; msgs.push(`Chưa tìm thấy tour khớp “${raw.trim()}”. Đang hiển thị toàn bộ lịch sắp khởi hành, hoặc quý khách nhắn Zalo để Hay Tour thiết kế riêng.`); }
+      }
+    }
+    let list = pool;
+    if (month) {
+      const inM = pool.filter(c => (c.dataset.months || '').split(',').includes(String(month)));
+      if (inM.length) { list = inM; label = (label ? label + ', ' : '') + `tháng ${month}`; }
+      else { const m2 = nearestMonth(month, pool); list = pool.filter(c => (c.dataset.months || '').split(',').includes(String(m2)));
+        msgs.push(`Tháng ${month} chưa có lịch khởi hành${label && !label.startsWith('gần') ? ' đi ' + label : ''}, đang hiển thị các tour tháng ${m2}.`);
+        label = (label ? label + ', ' : '') + `tháng ${m2}`; }
+    }
+    if (!list.length) list = cards; // chốt chặn cuối: không bao giờ rỗng
+    showResult(list, label || 'tất cả lịch', msgs);
+  };
+  if (qs) {
+    qs.addEventListener('submit', e => {
+      e.preventDefault();
+      const q = qs.q.value, thang = qs.thang.value;
+      runSearch(q, thang);
+      const u = new URLSearchParams(); if (q.trim()) u.set('q', q.trim()); if (thang) u.set('thang', thang);
+      history.replaceState(null, '', `${location.pathname}${u.toString() ? '?' + u : ''}#sap-khoi-hanh`);
+      scrollToEl($('#sap-khoi-hanh'));
+    });
+  }
+  { const u = new URLSearchParams(location.search); const q = u.get('q') || u.get('den') || '', t = u.get('thang') || '';
+    if (grid && (q || t)) { if (qs) { qs.q.value = q; qs.thang.value = t; } runSearch(q, t); } }
+  /* ---- menu "Chắc chắn khởi hành" và "Tour độc lạ": mở đúng nhóm ---- */
+  const openGroup = () => { const h = location.hash; const k = h === '#chac-chan' ? 'sure' : h === '#tour-doc-la' ? 'rare' : null;
+    if (!k || !grid) return; const note = $('[data-filter-note]'); if (note) note.hidden = true; moreOpen = false; showTab(k); scrollToEl($('#sap-khoi-hanh')); };
+  addEventListener('hashchange', openGroup); if (/^#(chac-chan|tour-doc-la)$/.test(location.hash)) setTimeout(openGroup, 60);
+  $$('[data-show-all]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); moreOpen = false; showTab('all'); }));
 
   /* ---- dải cuộn ngang: nút lùi/tiếp ---- */
   $$('[data-rail]').forEach(rail => {

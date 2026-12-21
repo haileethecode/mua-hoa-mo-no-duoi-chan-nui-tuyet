@@ -1483,3 +1483,99 @@ html[data-theme="sang"] .hdr .hdr__tel { border-color: rgba(20, 39, 25, .35); }
 .lt [data-words] .w--acc { color: var(--w-ink, inherit); }
 .lt [data-words] .w--acc.is-lit { color: #d8f5a8; }
 .lt [data-words] .w-pu { font-style: normal; color: var(--w-ink, inherit); }
+
+/* ===== 21/12: ô tìm kiếm dài ở màn đầu (thay nút "Xem hành trình" + "Nhắn Zalo"), viền xanh neon Hay Tour ===== */
+.hero--show .hero__cta--qs { width: min(820px, 100%); flex-direction: column; align-items: center; gap: 16px; margin-top: 30px; }
+.qs { display: flex; align-items: center; width: 100%; background: rgba(255, 255, 255, .96); color: #142719; border: 2px solid #7cd100; border-radius: 999px; padding: 6px; box-shadow: 0 0 0 5px rgba(124, 209, 0, .22), 0 14px 40px rgba(0, 0, 0, .35); transition: box-shadow .3s; }
+.qs:focus-within { box-shadow: 0 0 0 7px rgba(124, 209, 0, .38), 0 14px 40px rgba(0, 0, 0, .35); }
+.qs__in { flex: 1 1 auto; display: flex; align-items: center; gap: 10px; padding-left: 18px; min-width: 0; }
+.qs__in svg { width: 22px; height: 22px; flex: none; color: #2a7d35; }
+.qs__in input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 17px; color: #142719; padding: 14px 4px; outline: none; }
+.qs__in input::placeholder { color: #5b6657; opacity: 1; }
+.qs__in input::-webkit-search-cancel-button { cursor: pointer; }
+.qs__m { flex: none; position: relative; border-left: 1px solid rgba(20, 39, 25, .15); padding: 0 14px; }
+.qs__m select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: #142719; padding: 12px 18px 12px 4px; cursor: pointer; outline: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23142719' stroke-width='1.4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right center; background-size: 12px; }
+.qs__go { flex: none; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: #7cd100; color: #142719; font-weight: 700; font-size: 16px; padding: 0 26px; min-height: 52px; cursor: pointer; transition: background-color .2s, transform .2s var(--ease); }
+.qs__go:hover { background: #8ee41a; transform: translateY(-1px); }
+.qs__go:active { transform: scale(.98); }
+.qs__go:focus-visible { outline: 3px solid #142719; outline-offset: 2px; }
+.qs__go svg { width: 18px; height: 18px; }
+/* hàng liên hệ ngay dưới ô tìm: Facebook, Zalo, gọi */
+.qs-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.qs-contact__a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 500; color: #fff; background: rgba(15, 20, 16, .42); border: 1px solid rgba(255, 255, 255, .28); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: background-color .2s, border-color .2s; }
+.qs-contact__a svg { width: 18px; height: 18px; }
+.qs-contact__a:hover { background: rgba(15, 20, 16, .62); border-color: #7cd100; }
+.qs-contact__a--tel { font-variant-numeric: tabular-nums; }
+/* bỏ ô tìm cũ ở chân màn đầu: dải 6 cảnh hạ xuống */
+.hero--show .show__copies { padding-bottom: 130px; }
+.hero--show .show__tabs { bottom: clamp(24px, 5vh, 48px); }
+@media (max-width: 899px) {
+  .hero--show .show__copies { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+  .hero--show .show__tabs { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .hero--show .hero__cta--qs { margin-top: 18px; gap: 12px; }
+  .qs { flex-wrap: wrap; border-radius: 22px; padding: 6px; }
+  .qs__in { flex-basis: 100%; padding-left: 12px; }
+  .qs__in input { font-size: 16px; padding: 11px 2px; }
+  .qs__m { flex: 1 1 auto; border-left: 0; border-top: 1px solid rgba(20, 39, 25, .12); padding: 0 8px; }
+  .qs__m select { width: 100%; }
+  .qs__go { min-height: 46px; padding: 0 20px; margin-top: 4px; }
+  .qs-contact__a { min-height: 40px; padding: 0 14px; font-size: 14px; }
+}
+@media (max-width: 899px) and (max-height: 640px) { .qs-contact { display: none; } }
+
+/* menu: mục "Chắc chắn khởi hành" có chấm xanh, cột "Tour độc lạ" */
+.mega__sure { display: inline-flex; align-items: center; gap: 7px; }
+.mega__sure i { width: 7px; height: 7px; border-radius: 50%; background: #7cd100; box-shadow: 0 0 0 3px rgba(124, 209, 0, .25); }
+.mega__cols--5 { grid-template-columns: repeat(5, 1fr); grid-column: 1 / -1; }
+.mega__col--rare { padding-left: 20px; border-left: 1px solid rgba(255, 255, 255, .14); }
+.mega__col--rare .mega__h { color: #7cd100; }
+html[data-theme="sang"] .mega__col--rare { border-left-color: rgba(20, 39, 25, .14); }
+html[data-theme="sang"] .mega__col--rare .mega__h { color: #2a7d35; }
+.mega__col a.mega__more { font-weight: 600; color: #7cd100; margin-top: 6px; }
+html[data-theme="sang"] .mega__col a.mega__more { color: #2a7d35; }
+.menu nav a.mmenu__sure { color: #7cd100; }
+html[data-theme="sang"] .menu nav a.mmenu__sure { color: #2a7d35; }
+@media (max-width: 1279px) and (min-width: 900px) { .hdr__nav { gap: 18px; font-size: 14px; } }
+
+/* lịch: neo mở đúng nhóm, lời nhắn khi tìm không khớp */
+.deps { position: relative; }
+.deps__anchor { position: absolute; top: 0; scroll-margin-top: calc(var(--hdr) + 12px); }
+.deps__msg { display: inline; }
+.deps__filter .deps__msg { color: var(--ink-2); }
+
+/* trang /tour/: nhóm Tour độc lạ */
+.rare { padding-block: 24px var(--sec); }
+.rare__list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+.rare__list a { display: grid; gap: 4px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.rare__list b { font-size: 19px; font-weight: 600; }
+.rare__where { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #2a7d35; }
+html:not([data-theme="sang"]) .rare__where { color: #7cd100; }
+.rare__meta { font-size: 14px; color: var(--ink-3); }
+.rare__list a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 699px) { .rare__list { grid-template-columns: 1fr; } }
+
+/* mục Truyền thông, ngay dưới Đánh giá */
+.press { padding-block: 0 var(--sec); }
+.press__head { margin-bottom: 28px; }
+.press__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 24px; }
+.press__card { display: grid; gap: 10px; align-content: start; }
+.press__media { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; background: linear-gradient(135deg, #1c2a1f, #0f1611); display: grid; place-items: center; overflow: hidden; }
+html[data-theme="sang"] .press__media { background: linear-gradient(135deg, #d7e3cf, #c3d4b8); }
+.press__logo { font-weight: 800; letter-spacing: .06em; font-size: 22px; color: rgba(255, 255, 255, .85); }
+html[data-theme="sang"] .press__logo { color: #142719; }
+.press__card--lead .press__logo { font-size: 40px; }
+.press__play { position: absolute; right: 16px; bottom: 16px; width: 48px; height: 48px; border-radius: 50%; background: #7cd100; }
+.press__play::after { content: ''; position: absolute; left: 19px; top: 15px; border-left: 14px solid #142719; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+.press__src { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.press__t { font-size: 18px; font-weight: 600; line-height: 1.35; }
+@media (max-width: 899px) { .press__grid { grid-template-columns: 1fr; } }
+.mega__plain + .mega__plain, .mega__sure { margin-left: 6px; }
+.qs-contact__w { display: none; }
+@media (max-width: 899px) {
+  .hero--show .show__copies { padding-bottom: calc(176px + env(safe-area-inset-bottom)); }
+  .qs-contact { flex-wrap: nowrap; gap: 8px; }
+  .qs-contact__a { padding: 0 12px; gap: 6px; }
+}
+@media (max-width: 420px) { .qs-contact__a--tel span { font-size: 0; } .qs-contact__a--tel span .qs-contact__w { display: inline; font-size: 14px; } }
+.menu nav a.mmenu__sure { font: inherit; font-weight: 600; padding: 14px 0; }

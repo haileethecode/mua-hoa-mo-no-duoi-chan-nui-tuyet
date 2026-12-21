@@ -26,7 +26,7 @@ const allVisas = [...visaList, visaY];
 import { team } from '../content/team.mjs';
 import { episodes as allEpisodes, nextEpisodes } from '../content/boc-tach.mjs';
 import { duyet } from '../content/duyet.mjs';
-import { continents as DX_CONT, countries as DX_COUNTRY, tourCountries } from '../content/diem-den.mjs';
+import { continents as DX_CONT, countries as DX_COUNTRY, tourCountries, placeAliases, otherPlaces, continentWords } from '../content/diem-den.mjs';
 import { rows, info, cardImg, demoPage, snapshotDate, SHEET_ID, SHEET_TAB, intro as tourIntro, rare as rareTours } from '../content/lich.mjs';
 const land = JSON.parse(readFileSync(new URL('../art/land.json', import.meta.url), 'utf8'));
 
@@ -83,6 +83,7 @@ const icon = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>',
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/></svg>',
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  fb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.6-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.6V21" fill="currentColor"/></svg>',
   search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
   left: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   right: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -96,7 +97,7 @@ function layout({ title, description = site.description, path = '/', body, ogIma
   const full = title ? `${title} · Hay Tour` : 'Hay Tour — Đi tour hay!';
   const pixel = PIXEL ? `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${site.pixelId}');fbq('track','PageView');</script><noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=${site.pixelId}&ev=PageView&noscript=1"></noscript>` : `<!-- Facebook Pixel ${site.pixelId}: bật bằng HAYTOUR_PIXEL=on khi build bản chính thức -->`;
   return `<!doctype html>
-<html lang="vi" data-tone="${headerTone}"${PROD ? '' : ' data-demo'}>
+<html lang="vi" data-theme="sang" data-tone="${headerTone}"${PROD ? '' : ' data-demo'}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -110,11 +111,11 @@ ${PROD ? `<link rel="canonical" href="${site.domain}${path}">` : '<meta name="ro
 <meta property="og:image" content="${ogImage.startsWith('http') ? ogImage : site.domain + ogImage}">
 <meta property="og:url" content="${site.domain}${path}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f3eee5">
+<meta name="theme-color" content="#e9f0e4">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces-vietnamese-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var t=localStorage.getItem('ht-theme')||localStorage.getItem('bx-theme');if(t==='sang')document.documentElement.setAttribute('data-theme','sang')}catch(e){}</script>
+<script>try{var t=localStorage.getItem('ht-theme')||localStorage.getItem('bx-theme');if(t==='toi')document.documentElement.removeAttribute('data-theme')}catch(e){}</script>
 <link rel="stylesheet" href="/assets/fonts.css?v=${BUILD}">
 <link rel="stylesheet" href="/assets/styles.css?v=${BUILD}">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
@@ -280,7 +281,7 @@ function megaNav() {
   const demoOnly = PROD ? '' : `<p class="mega__note">Demo: chỉ tour có dấu • đã có trang mẫu, các tour khác tạm dẫn tới Lịch khởi hành.</p>`;
   const items = [
     { id: 'hanh-trinh', label: 'Hành trình', href: '/tour/', all: 'Xem tất cả hành trình', panel: `
-      <div class="mega__cols mega__cols--4">${megaTours().map(g => `<div class="mega__col"><p class="mega__h">${g.label}</p>${g.items.map(t => link(t.href, t.name + (t.local && !PROD ? ' •' : ''))).join('')}</div>`).join('')}</div>
+      <div class="mega__cols mega__cols--5">${megaTours().map(g => `<div class="mega__col"><p class="mega__h">${g.label}</p>${g.items.map(t => link(t.href, t.name + (t.local && !PROD ? ' •' : ''))).join('')}</div>`).join('')}<div class="mega__col mega__col--rare"><p class="mega__h">Tour độc lạ</p>${rareList().map(t => link(t.href, t.name)).join('')}${link('/#tour-doc-la', 'Xem nhóm tour độc lạ →', ' class="mega__more"')}</div></div>
       <a class="mega__card" href="${tours.some(t => t.slug === 'pakistan-cung-duong-mua-xuan') ? '/tour/pakistan-cung-duong-mua-xuan/' : '/#sap-khoi-hanh'}">${img('canh-pakistan-hunza-thu', { alt: '', sizes: '320px' })}<span><small>Nổi bật mùa xuân</small>Pakistan, mùa hoa mơ nở dưới chân núi tuyết</span></a>
       ${demoOnly}` },
     { id: 'lich', label: 'Lịch khởi hành', href: '/#sap-khoi-hanh', all: 'Xem toàn bộ lịch', panel: `
@@ -305,9 +306,10 @@ function megaNav() {
         <a class="mega__top" href="${it.href}" aria-expanded="false" aria-controls="mega-${it.id}">${it.label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a>
         <div class="mega__panel" id="mega-${it.id}"><div class="mega__in">${it.panel}</div></div>
       </div>`).join('')}
+      <a class="mega__top mega__plain mega__sure" href="/#chac-chan"><i aria-hidden="true"></i>Chắc chắn khởi hành</a>
       <a class="mega__top mega__plain" href="#lien-he">Liên hệ</a>
     </nav>`;
-  const mobile = items.map((it, i) => `<details class="mmenu" style="--i:${i}"><summary>${it.label}</summary><div class="mmenu__in"><a class="mmenu__all" href="${it.href}">${it.all} →</a>${it.panel}</div></details>`).join('') + `<a href="#lien-he" style="--i:${items.length}">Liên hệ</a>`;
+  const mobile = items.map((it, i) => `<details class="mmenu" style="--i:${i}"><summary>${it.label}</summary><div class="mmenu__in"><a class="mmenu__all" href="${it.href}">${it.all} →</a>${it.panel}</div></details>`).join('') + `<a class="mmenu__sure" href="/#chac-chan" style="--i:${items.length}">Tour chắc chắn khởi hành</a><a href="#lien-he" style="--i:${items.length + 1}">Liên hệ</a>`;
   return { desktop, mobile };
 }
 
@@ -383,6 +385,37 @@ function explorer() {
 </section>`;
 }
 
+
+// ---------- Ô TÌM KIẾM DÀI Ở MÀN ĐẦU (21/12) ----------
+function quickSearch() {
+  const deps = upcoming(999);
+  const names = [...new Set([...deps.flatMap(d => d.countries), ...Object.keys(otherPlaces)])].sort((a, b) => a.localeCompare(b, 'vi'));
+  return `<form class="qs" action="/#sap-khoi-hanh" data-qs role="search" aria-label="Tìm tour">
+        <label class="qs__in">${icon.search}<span class="sr">Quý khách muốn đi đâu</span><input name="q" type="search" list="qs-goi-y" autocomplete="off" enterkeyhint="search" placeholder="Quý khách muốn đi đâu?"></label>
+        <label class="qs__m"><span class="sr">Tháng đi</span><select name="thang"><option value="">Tháng nào cũng được</option>${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">Tháng ${i + 1}</option>`).join('')}</select></label>
+        <button class="qs__go" type="submit">${icon.search}<span>Tìm tour</span></button>
+        <datalist id="qs-goi-y">${names.map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>
+      </form>`;
+}
+function contactRow(cls) {
+  return `<div class="${cls}" aria-label="Liên hệ Hay Tour">
+        <a class="${cls}__a ${cls}__a--fb" href="${site.facebook}" target="_blank" rel="noopener" data-track="facebook">${icon.fb}<span>Facebook</span></a>
+        <a class="${cls}__a ${cls}__a--zalo" href="${site.zalo}" target="_blank" rel="noopener" data-track="zalo">${icon.zalo}<span>Zalo</span></a>
+        <a class="${cls}__a ${cls}__a--tel" href="tel:${site.hotlineTel}" data-track="call">${icon.phone}<span><span class="qs-contact__w">Gọi </span>${site.hotline}</span></a>
+      </div>`;
+}
+function rareList() {
+  return upcoming(999).filter(d => rareTours.includes(d.code)).map(d => ({
+    name: d.name.replace(/:.*$/, '').trim(), href: d.local ? `/tour/${d.local.slug}/` : '/#tour-doc-la',
+    where: d.info[0] || d.countries.join(', '), days: d.info[1] || '', date: d.dates[0] || '', price: d.price,
+  }));
+}
+function searchData() {
+  const places = {};
+  for (const [n, [, la, lo, ct]] of Object.entries(DX_COUNTRY)) places[n] = [la, lo, ct, ...(placeAliases[n] || [])];
+  for (const [n, [la, lo, ct, ...al]] of Object.entries(otherPlaces)) places[n] = places[n] ? [...places[n], ...al] : [la, lo, ct, ...al];
+  return { places, cont: continentWords, contName: Object.fromEntries(DX_CONT.map(c => [c.id, c.name])) };
+}
 /** Cụm *...* trong câu chữ thành chữ nhấn. */
 const accent = s => esc(s).replace(/\*([^*]+)\*/g, '<span class="lt__accent">$1</span>');
 
@@ -408,20 +441,15 @@ function pageHome() {
       <p class="h-hero show__tag"${f.fixed ? '' : tam()}>${f.tag.map((l, k) => `<span class="line"><span class="line__in" style="--d:${k}">${esc(l)}</span></span>`).join('')}</p>
     </div>`).join('\n    ')}
     </div>
-    <div class="hero__cta">
-      <a class="btn btn--light" href="${frames[0].href}" data-show-link><span data-show-cta>${esc(frames[0].cta)}</span> ${icon.arrow}</a>
-      <a class="btn btn--glass" data-hero-zalo href="${site.zalo}" target="_blank" rel="noopener" data-track="zalo">${icon.zalo}Nhắn Zalo</a>
+    <div class="hero__cta hero__cta--qs">
+      ${quickSearch()}
+      ${contactRow('qs-contact')}
     </div>
   </div>
   <div class="show__tabs" role="tablist" aria-label="Chọn hành trình">
     ${tabs.map((f, i) => `<button class="show__tab" type="button" role="tab" data-tab="${f.tour}" aria-selected="${i === 0}"><span class="show__name">${esc(f.label)}</span><i class="show__bar" aria-hidden="true"></i></button>`).join('')}
     <button class="show__pause" type="button" data-show-pause aria-label="Dừng ảnh chạy" aria-pressed="false">${icon.pause}</button>
   </div>
-  <form class="finder" action="/#sap-khoi-hanh" data-finder role="search" aria-label="Tìm hành trình">
-    <label class="finder__f"><span>Điểm đến</span><select name="den"><option value="">Mọi nơi</option>${dests.map(d => `<option>${esc(d)}</option>`).join('')}</select></label>
-    <label class="finder__f"><span>Tháng đi</span><select name="thang"><option value="">Tháng nào cũng được</option>${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">Tháng ${i + 1}</option>`).join('')}</select></label>
-    <button class="finder__go" type="submit">${icon.search}<span>Tìm hành trình</span></button>
-  </form>
   <span class="hero__dim" aria-hidden="true"></span>
 </section>
 
@@ -440,9 +468,10 @@ function pageHome() {
 </div>
 
 <section class="deps" id="sap-khoi-hanh" aria-labelledby="deps-h" data-deps data-sheet="${SHEET_ID}" data-sheet-tab="${esc(SHEET_TAB)}">
+  <span class="deps__anchor" id="chac-chan" aria-hidden="true"></span><span class="deps__anchor" id="tour-doc-la" aria-hidden="true"></span>
   <div class="wrap deps__head">
     <h2 class="h-section" id="deps-h">${home.departures.title}</h2>
-    <div class="deps__tabs" role="tablist" aria-label="Lọc tour">${[["sure","Chắc chắn khởi hành"],["hot","Tour nổi bật"],["all","Tất cả lịch"]].map(([k, l], i) => `<button type="button" role="tab" class="deps__tab" data-deps-tab="${k}" aria-selected="${i === 0}">${l}</button>`).join('')}</div>
+    <div class="deps__tabs" role="tablist" aria-label="Lọc tour">${[["sure","Chắc chắn khởi hành"],["rare","Tour độc lạ"],["hot","Tour nổi bật"],["all","Tất cả lịch"]].map(([k, l], i) => `<button type="button" role="tab" class="deps__tab" data-deps-tab="${k}" aria-selected="${i === 0}">${l}</button>`).join('')}</div>
   </div>
   <p class="wrap slot-note slot-note--inline" data-slot>Đọc từ sheet "Hay Tour: Lịch tour trên web" (chỉ đọc), bản chụp ${viDate(snapshotDate)}. Tour chưa có ảnh đoàn: hình tạm. "Chắc chắn khởi hành" đang hiểu là trạng thái "Đã đủ đoàn" hoặc "Đang nhận khách": chị xác nhận giúp.</p>
   <p class="wrap deps__filter" data-filter-note hidden></p>
@@ -450,7 +479,7 @@ function pageHome() {
     ${deps.map((d, i) => { const soon = (() => { const [dd, mm] = d.dates[0].split('/'); const y = +mm < 12 ? 2027 : 2026; return (new Date(`${y}-${mm}-${dd}`) - new Date(snapshotDate)) / 864e5 <= 60; })();
       const badge = d.status === 'Đã đủ đoàn' ? '<span class="tc__hot tc__hot--full">Đã đủ đoàn</span>' : soon ? '<span class="tc__hot">Sắp khởi hành</span>' : rareTours.includes(d.code) ? '<span class="tc__hot tc__hot--rare">Tour độc lạ</span>' : '';
       const line = d.local && d.local.titleLines ? d.local.titleLines.join(' ') : (tourIntro[d.code] || (d.local && d.local.sub) || '');
-      return `<article class="tc" data-trip data-countries="${esc(d.countries.join('|'))}" data-sure="${d.sure ? 1 : 0}" data-hot="${d.hot ? 1 : 0}" data-region="${esc(d.local ? (d.local.country || d.local.name) : d.info[0])}" data-months="${[...new Set(d.dates.map(x => +x.slice(3, 5)))].join(',')}"${i >= 9 ? ' data-more' : ''}>
+      return `<article class="tc" data-trip data-countries="${esc(d.countries.join('|'))}" data-sure="${d.sure ? 1 : 0}" data-hot="${d.hot ? 1 : 0}" data-rare="${rareTours.includes(d.code) ? 1 : 0}" data-region="${esc(d.local ? (d.local.country || d.local.name) : d.info[0])}" data-months="${[...new Set(d.dates.map(x => +x.slice(3, 5)))].join(',')}"${i >= 9 ? ' data-more' : ''}>
       <a class="tc__thumb" href="${d.href}" tabindex="-1" aria-hidden="true"${d.local ? '' : ` data-prefill="${esc(d.name)}"`}>${d.img ? img(d.img, { alt: '', sizes: '(min-width: 900px) 30vw, 90vw' }) : img('tam/anh-doan-ngang', { alt: '' })}
         ${d.info[0] ? `<span class="tc__badge">${esc(d.info[0])}</span>` : ''}${badge}
         ${d.img && d.img.startsWith('web-canh') && !PROD ? '<span class="dcard__src">Ảnh cảnh từ web hiện tại, không phải ảnh đoàn</span>' : ''}</a>
@@ -466,7 +495,8 @@ function pageHome() {
     </article>`; }).join('')}
   </div>
   <div class="wrap tgrid__more"><button type="button" class="btn btn--ghost" data-more-btn hidden>Xem thêm tour</button></div>
-  <p class="wrap trips__empty" data-trips-empty hidden>Chưa có chuyến khớp. <a href="#lien-he">Nhờ Hay Tour thiết kế riêng</a>.</p>
+  <p class="wrap trips__empty" data-trips-empty hidden>Nhóm này đang chưa có chuyến. <a href="#sap-khoi-hanh" data-show-all>Xem tất cả lịch</a> hoặc <a href="#lien-he">nhờ Hay Tour thiết kế riêng</a>.</p>
+  <script type="application/json" id="qs-data">${JSON.stringify(searchData())}</script>
 </section>
 
 ${explorer()}
@@ -507,6 +537,18 @@ ${explorer()}
       </article>`).join('')}
     </div>
     <p class="slot-note slot-note--inline" data-slot>Chưa lấy được đánh giá Google Maps: cần chị chép đánh giá thật (hoặc nối Google Places API) và gửi đường dẫn Google Maps của Hay Tour. Không tự viết đánh giá.</p>
+  </div>
+</section>
+
+<section class="press" id="truyen-thong" aria-labelledby="press-h">
+  <div class="wrap">
+    <div class="press__head"><p class="eyebrow">Truyền thông</p><h2 class="h-section" id="press-h"${tam()}>Hay Tour trên truyền thông.</h2></div>
+    <div class="press__grid">
+      <article class="press__card press__card--lead"><div class="press__media"${tam()}><span class="press__logo">HTV</span><span class="press__play" aria-hidden="true"></span></div><p class="press__src"${tam()}>HTV · [tên chương trình] · [ngày phát sóng]</p><h3 class="press__t"${tam()}>[tiêu đề phóng sự]</h3></article>
+      <article class="press__card"><div class="press__media"${tam()}><span class="press__logo">[kênh / báo]</span></div><p class="press__src"${tam()}>[nguồn] · [ngày]</p><h3 class="press__t"${tam()}>[tiêu đề bài]</h3></article>
+      <article class="press__card"><div class="press__media"${tam()}><span class="press__logo">[kênh / báo]</span></div><p class="press__src"${tam()}>[nguồn] · [ngày]</p><h3 class="press__t"${tam()}>[tiêu đề bài]</h3></article>
+    </div>
+    ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Chờ chị gửi đường dẫn phóng sự HTV (và các bài báo khác nếu có). Web cũ không có mục này nên em chưa có nguồn, không tự điền.</p>'}
   </div>
 </section>
 
@@ -833,6 +875,12 @@ function pageTourIndex() {
   <div class="feed__grid feed__grid--2">${list.map(card).join('')}</div>
   <p class="index__more"><a class="btn btn--solid" href="/#sap-khoi-hanh">Xem toàn bộ lịch khởi hành ${icon.arrow}</a></p>
   ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Demo: mới có 2 trang tour mẫu. Các tour khác sẽ thêm khi chốt khuôn.</p>'}
+</section>
+<section class="wrap rare" id="tour-doc-la" aria-labelledby="rare-h">
+  <p class="eyebrow">Tour độc lạ</p>
+  <h2 class="h-section" id="rare-h">Những nơi ít đoàn Việt Nam đặt chân tới</h2>
+  <ul class="rare__list">${rareList().map(t => `<li><a href="${t.href}"><span class="rare__where">${esc(t.where)}</span><b>${esc(t.name)}</b><span class="rare__meta">${esc(t.days)}${t.date ? ' · khởi hành ' + esc(t.date) : ''}${t.price ? ' · từ ' + esc(t.price) : ''}</span></a></li>`).join('')}</ul>
+  ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Nhóm "Tour độc lạ" lấy theo danh sách có sẵn trong demo (content/lich.mjs, mục rare): Nam Mỹ, Trung Á, Nam Cực, Bangladesh, Ai Cập, Iraq, Afghanistan, Madagascar. Chị sửa danh sách giúp nếu cần.</p>'}
 </section>`;
   return layout({ title: 'Hành trình', description: 'Các hành trình tour nước ngoài của HAY TOUR: lịch trình, giá, lịch khởi hành.', path: '/tour/', body, headerTone: 'ink' });
 }
