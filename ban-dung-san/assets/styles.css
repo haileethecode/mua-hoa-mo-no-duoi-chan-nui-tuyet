@@ -1600,3 +1600,5 @@ html[data-theme="sang"] .press__logo { color: #142719; }
 html:not([data-theme="sang"]) .press__list small { color: #7cd100; }
 .press__list a:hover b { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 899px) { .press__grid { grid-template-columns: 1fr; } }
+.press__vids { display: grid; gap: 28px; }
+.press__src + .press__t { margin-top: -2px; }

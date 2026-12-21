@@ -109,7 +109,8 @@ export const home = {
   },
   // Truyền thông: chỉ đưa video/bài có nguồn thật. Tiêu đề, ngày để trống cho tới khi đọc được từ chính trang gốc.
   press: [
-    { src: 'HTV', yt: 'wIAwmL8g21o', url: 'https://youtu.be/wIAwmL8g21o', program: 'kênh HTV Chuyên đề', title: 'PAKISTAN - NHỮNG MẢNH GHÉP CỦA THỜI GIAN', date: '', cover: 'press-htv-pakistan' }, // ảnh bìa: ảnh đại diện của chính video trên YouTube (1280px), chỉ dùng làm bìa dẫn tới video // chị HKT gửi 21/12; tiêu đề + kênh đọc từ YouTube oEmbed, ngày chưa đọc được
+    { src: 'HTV', yt: 'wIAwmL8g21o', url: 'https://youtu.be/wIAwmL8g21o', program: 'Du lịch và cuộc sống', title: 'PAKISTAN - NHỮNG MẢNH GHÉP CỦA THỜI GIAN', date: '', cover: 'press-htv-pakistan' }, // ảnh bìa: ảnh đại diện của chính video trên YouTube (1280px), chỉ dùng làm bìa dẫn tới video // chị HKT gửi 21/12; tiêu đề + kênh đọc từ YouTube oEmbed, ngày chưa đọc được
+    { src: 'HTV', yt: 'G6_uFSyWffU', url: 'https://youtu.be/G6_uFSyWffU', program: 'Du lịch và cuộc sống', title: 'HÀNH TRÌNH KARAKORAM | CUNG ĐƯỜNG CỦA NHỮNG KỲ TÍCH', date: '', cover: 'press-htv-karakoram' }, // chị HKT gửi 21/12; tiêu đề + kênh HTV Chuyên đề đọc từ YouTube oEmbed; tên chương trình đọc trên ảnh bìa
   ],
   // Bài trên báo: đã mở từng bài (21/12) để xác nhận tác giả/ảnh là Trần Trường; tiêu đề, ngày chép nguyên từ trang gốc.
   articlesPress: [

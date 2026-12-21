@@ -544,17 +544,17 @@ ${explorer()}
   <div class="wrap">
     <div class="press__head"><p class="eyebrow">Truyền thông</p><h2 class="h-section" id="press-h"${tam()}>Hay Tour trên truyền thông.</h2></div>
     <div class="press__grid">
-      ${home.press.map((v, i) => `<article class="press__card${i === 0 ? ' press__card--lead' : ''}">
+      <div class="press__vids">${home.press.map((v, i) => `<article class="press__card press__card--lead">
         <div class="press__media" data-yt="${esc(v.yt)}"><span class="press__logo">${esc(v.src)}</span>${v.cover ? img(v.cover, { alt: '', sizes: i === 0 ? '(min-width: 900px) 40vw, 90vw' : '(min-width: 900px) 25vw, 90vw' }) : ''}<button type="button" class="press__playbtn" data-yt-play aria-label="Xem phóng sự ${esc(v.src)}"><span class="press__play" aria-hidden="true"></span></button></div>
         <p class="press__src"${v.date ? '' : tam()}>${esc(v.src)}${v.program ? ' · ' + esc(v.program) : ''} · ${esc(v.date || '[ngày phát sóng]')}</p>
         <h3 class="press__t"${v.title ? '' : tam()}><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title || 'Phóng sự về Hay Tour')} <small>(mở trên YouTube ↗)</small></a></h3>
-      </article>`).join('')}
+      </article>`).join('')}</div>
       <div class="press__list">
         <p class="press__lh">Bài viết, ảnh của anh Trần Trường trên báo</p>
         <ul>${home.articlesPress.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener"><span class="press__src">${esc(x.src)} · ${esc(x.date)}</span><b>${esc(x.title)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ''}</a></li>`).join('')}</ul>
       </div>
     </div>
-    ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Video do chị gửi 21/12 (youtu.be/wIAwmL8g21o). Tiêu đề và kênh (HTV Chuyên đề) đọc từ YouTube. Ngày phát sóng chưa đọc được: chị bổ sung giúp, em không tự điền. 6 bài 1thegioi.vn: đã mở từng bài, đều ký tên/ảnh Trần Trường; bài Ocean Albatros ghi rõ \"Giám đốc Hay Tour\". Chỉ để chữ và link tới bài gốc, không lấy ảnh của báo. Bài VnEconomy về Pakistan (2023) không nhắc Hay Tour nên chưa đưa vào.</p>'}
+    ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>2 video chị gửi 21/12. Tiêu đề và kênh (HTV Chuyên đề) đọc từ YouTube, tên chương trình đọc trên ảnh bìa. Ngày phát sóng chưa đọc được: chị bổ sung giúp, em không tự điền. 6 bài 1thegioi.vn: đã mở từng bài, đều ký tên/ảnh Trần Trường; bài Ocean Albatros ghi rõ \"Giám đốc Hay Tour\". Chỉ để chữ và link tới bài gốc, không lấy ảnh của báo. Bài VnEconomy về Pakistan (2023) không nhắc Hay Tour nên chưa đưa vào.</p>'}
   </div>
 </section>
 
