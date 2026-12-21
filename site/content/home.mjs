@@ -109,7 +109,7 @@ export const home = {
   },
   // Truyền thông: chỉ đưa video/bài có nguồn thật. Tiêu đề, ngày để trống cho tới khi đọc được từ chính trang gốc.
   press: [
-    { src: 'HTV', yt: 'wIAwmL8g21o', url: 'https://youtu.be/wIAwmL8g21o', program: '', title: '', date: '' }, // chị HKT gửi 21/12
+    { src: 'HTV', yt: 'wIAwmL8g21o', url: 'https://youtu.be/wIAwmL8g21o', program: 'kênh HTV Chuyên đề', title: 'PAKISTAN - NHỮNG MẢNH GHÉP CỦA THỜI GIAN', date: '', cover: 'press-htv-pakistan' }, // ảnh bìa: ảnh đại diện của chính video trên YouTube (1280px), chỉ dùng làm bìa dẫn tới video // chị HKT gửi 21/12; tiêu đề + kênh đọc từ YouTube oEmbed, ngày chưa đọc được
   ],
   articles: { title: 'Bài viết từ những chuyến đi.' },
   support: {

@@ -545,14 +545,14 @@ ${explorer()}
     <div class="press__head"><p class="eyebrow">Truyền thông</p><h2 class="h-section" id="press-h"${tam()}>Hay Tour trên truyền thông.</h2></div>
     <div class="press__grid">
       ${home.press.map((v, i) => `<article class="press__card${i === 0 ? ' press__card--lead' : ''}">
-        <div class="press__media" data-yt="${esc(v.yt)}"><span class="press__logo">${esc(v.src)}</span><img src="https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><button type="button" class="press__playbtn" data-yt-play aria-label="Xem phóng sự ${esc(v.src)}"><span class="press__play" aria-hidden="true"></span></button></div>
+        <div class="press__media" data-yt="${esc(v.yt)}"><span class="press__logo">${esc(v.src)}</span>${v.cover ? img(v.cover, { alt: '', sizes: i === 0 ? '(min-width: 900px) 40vw, 90vw' : '(min-width: 900px) 25vw, 90vw' }) : ''}<button type="button" class="press__playbtn" data-yt-play aria-label="Xem phóng sự ${esc(v.src)}"><span class="press__play" aria-hidden="true"></span></button></div>
         <p class="press__src"${v.date ? '' : tam()}>${esc(v.src)}${v.program ? ' · ' + esc(v.program) : ''} · ${esc(v.date || '[ngày phát sóng]')}</p>
         <h3 class="press__t"${v.title ? '' : tam()}><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title || 'Phóng sự về Hay Tour')} <small>(mở trên YouTube ↗)</small></a></h3>
       </article>`).join('')}
       <article class="press__card"><div class="press__media"${tam()}><span class="press__logo">[kênh / báo]</span></div><p class="press__src"${tam()}>[nguồn] · [ngày]</p><h3 class="press__t"${tam()}>[tiêu đề bài]</h3></article>
       <article class="press__card"><div class="press__media"${tam()}><span class="press__logo">[kênh / báo]</span></div><p class="press__src"${tam()}>[nguồn] · [ngày]</p><h3 class="press__t"${tam()}>[tiêu đề bài]</h3></article>
     </div>
-    ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Video do chị gửi 21/12 (youtu.be/wIAwmL8g21o). Tiêu đề, chương trình, ngày phát sóng: chờ đọc từ YouTube (máy demo chưa vào được YouTube), không tự điền. Đã tìm thêm trên web: chưa thấy bài báo/phóng sự nào khác về Hay Tour, 2 ô còn lại chờ chị gửi.</p>'}
+    ${PROD ? '' : '<p class="slot-note slot-note--inline" data-slot>Video do chị gửi 21/12 (youtu.be/wIAwmL8g21o). Tiêu đề và kênh (HTV Chuyên đề) đọc từ YouTube. Ngày phát sóng chưa đọc được: chị bổ sung giúp, em không tự điền. Đã tìm thêm trên web: chưa thấy bài báo/phóng sự nào khác về Hay Tour, 2 ô còn lại chờ chị gửi.</p>'}
   </div>
 </section>
 
